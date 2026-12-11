@@ -98,8 +98,9 @@ instead of a realm slug. Characters only appear in the API from level 10 and aft
 otherwise a `BattleNetNotFoundException` (`HTTP 404` / `BLZWEBAPI00000404`) is thrown.
 
 * Character Profile APIs (`profile-forever-{region}` namespace)
-  * Profile, Equipment, Media, Achievements, Achievement Statistics, Dungeon Encounters, PvP Summary,
-  Completed Quests, Reputations, Professions, Specializations, Titles, Collections
+  * Profile, Equipment, Media, Achievements, Achievement Statistics, Combat Statistics, Dungeon Encounters,
+  Raid Encounters, PvP Summary, PvP Bracket Statistics, Completed Quests, Reputations, Professions,
+  Specializations, Titles, Collections
 * Account Profile API
   * Get Forever Account Profile - requires a user token with the `wow.profile` scope.
 * Item API (`static-forever-{region}` namespace)

@@ -1,3 +1,15 @@
+## 0.4.6
+
+- Expanded WoW: Forever (`profile-forever-{region}`) character profile support:
+  - Added `getForeverCharacterRaidEncounters` (`/encounters/raids`), `getForeverCharacterCombatStatistics` (`/statistics`), and `getForeverCharacterPvpBracketStatistics` (`/pvp-bracket/{pvpBracket}`) to `ForeverCharacterClient` and `BattleNet`.
+  - Expanded `ForeverCharacterProfileResponse` with `id`, `experience`, `raceName`, `className`, `factionType`, `factionName`, `guild` (`ForeverCharacterGuild`), `lastLoginTimestamp`, `rulesetId`, `rulesetName`, `rulesetSlug`, `averageItemLevel`, `equippedItemLevel`, `activeTitleId`, `activeTitleName`, `activeTitleDisplayString`, `activeSpecId`, and `activeSpecName`.
+  - Expanded `ForeverEquippedItem` with `slotName`, `qualityType`, `qualityName`, `enchantments` (`ForeverItemEnchantment`), `itemSet` (`ForeverItemSet`, `ForeverItemSetEffect`), `sockets` (`ForeverItemSocket`), and `stats` (`ForeverItemStat`).
+  - Expanded `ForeverCharacterPvpSummaryResponse` with `dishonorableKills`, `pvpRank`, `weeklyHonor`, `standing`, `pvpMapStatistics` (`ForeverPvpMapStatistic`), and `brackets` (`ForeverPvpBracketRef`).
+  - Expanded `ForeverReputationEntry` with `standingDetails` (`ForeverReputationStanding`) and `standingRaw`, `standingMax`, `standingTier`, `standingName` accessors.
+  - Expanded `ForeverCharacterSpecializationsResponse` and `ForeverSpecEntry` with `specializationGroups` (`ForeverSpecGroup`), `spentPoints`, and `talents` (`ForeverTalentEntry`).
+  - Expanded `ForeverProfessionEntry` with `tierId`, `tierName`, `knownRecipes` (`ForeverRecipeRef`), and `tiers` (`ForeverProfessionTier`).
+  - Exported `ForeverCharacterClient` from `package:battle_net/battle_net.dart`.
+
 ## 0.4.5
 
 - Added WoW Classic support:

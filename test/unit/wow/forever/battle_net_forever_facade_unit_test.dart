@@ -67,7 +67,19 @@ void main() {
         locale: locale,
         slug: slug,
       );
+      await battleNet.getForeverCharacterCombatStatistics(
+        accessToken: token,
+        region: region,
+        locale: locale,
+        slug: slug,
+      );
       await battleNet.getForeverCharacterDungeonEncounters(
+        accessToken: token,
+        region: region,
+        locale: locale,
+        slug: slug,
+      );
+      await battleNet.getForeverCharacterRaidEncounters(
         accessToken: token,
         region: region,
         locale: locale,
@@ -78,6 +90,13 @@ void main() {
         region: region,
         locale: locale,
         slug: slug,
+      );
+      await battleNet.getForeverCharacterPvpBracketStatistics(
+        accessToken: token,
+        region: region,
+        locale: locale,
+        slug: slug,
+        pvpBracket: '2v2',
       );
       await battleNet.getForeverCharacterCompletedQuests(
         accessToken: token,
@@ -123,8 +142,11 @@ void main() {
         '$base/character-media',
         '$base/achievements',
         '$base/achievements/statistics',
+        '$base/statistics',
         '$base/encounters/dungeons',
+        '$base/encounters/raids',
         '$base/pvp-summary',
+        '$base/pvp-bracket/2v2',
         '$base/quests/completed',
         '$base/reputations',
         '$base/professions',

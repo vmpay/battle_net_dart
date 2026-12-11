@@ -149,6 +149,26 @@ class ForeverCharacterClient {
     parser: ForeverCharacterStatisticsResponse.fromRawJson,
   );
 
+  /// Returns character sheet attributes and combat statistics for a Forever
+  /// character (`GET /profile/wow/character/{slug}/statistics`).
+  ///
+  /// Distinct from [getForeverCharacterStatistics], which returns achievement
+  /// statistics (`/achievements/statistics`).
+  Future<ForeverCharacterCombatStatisticsResponse>
+  getForeverCharacterCombatStatistics({
+    required String accessToken,
+    required BattleNetRegion region,
+    required BattleNetLocale locale,
+    required ForeverCharacterSlug slug,
+  }) => _get(
+    accessToken: accessToken,
+    region: region,
+    namespace: BattleNetNamespace.profileForever,
+    locale: locale,
+    path: '${_charPath(slug)}/statistics',
+    parser: ForeverCharacterCombatStatisticsResponse.fromRawJson,
+  );
+
   // -------------------------------------------------------------------------
   // Encounters
   // -------------------------------------------------------------------------
@@ -169,6 +189,22 @@ class ForeverCharacterClient {
     parser: ForeverCharacterEncountersResponse.fromRawJson,
   );
 
+  /// Returns raid encounter completion data for a Forever character
+  /// (`GET /profile/wow/character/{slug}/encounters/raids`).
+  Future<ForeverCharacterEncountersResponse> getForeverCharacterRaidEncounters({
+    required String accessToken,
+    required BattleNetRegion region,
+    required BattleNetLocale locale,
+    required ForeverCharacterSlug slug,
+  }) => _get(
+    accessToken: accessToken,
+    region: region,
+    namespace: BattleNetNamespace.profileForever,
+    locale: locale,
+    path: '${_charPath(slug)}/encounters/raids',
+    parser: ForeverCharacterEncountersResponse.fromRawJson,
+  );
+
   // -------------------------------------------------------------------------
   // PvP
   // -------------------------------------------------------------------------
@@ -186,6 +222,28 @@ class ForeverCharacterClient {
     locale: locale,
     path: '${_charPath(slug)}/pvp-summary',
     parser: ForeverCharacterPvpSummaryResponse.fromRawJson,
+  );
+
+  /// Returns PvP statistics for a specific [pvpBracket] (for example `2v2`,
+  /// `3v3`, or `rbg`) for a Forever character.
+  ///
+  /// **Note:** Rated PvP brackets are not active in all WoW: Forever phases
+  /// and may return `404` ([BattleNetNotFoundException]) when unavailable or
+  /// when the character has no matches in that bracket.
+  Future<ForeverCharacterPvpBracketResponse>
+  getForeverCharacterPvpBracketStatistics({
+    required String accessToken,
+    required BattleNetRegion region,
+    required BattleNetLocale locale,
+    required ForeverCharacterSlug slug,
+    required String pvpBracket,
+  }) => _get(
+    accessToken: accessToken,
+    region: region,
+    namespace: BattleNetNamespace.profileForever,
+    locale: locale,
+    path: '${_charPath(slug)}/pvp-bracket/$pvpBracket',
+    parser: ForeverCharacterPvpBracketResponse.fromRawJson,
   );
 
   // -------------------------------------------------------------------------

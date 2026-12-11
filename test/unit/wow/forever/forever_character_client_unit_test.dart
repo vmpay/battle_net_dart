@@ -1,6 +1,5 @@
 import 'package:battle_net/battle_net.dart';
 import 'package:battle_net/src/logger/logger.dart';
-import 'package:battle_net/src/wow/forever/forever_character_client.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
@@ -371,5 +370,192 @@ void main() {
       expect(res.mounts?.first.name, 'Brown Horse');
       expect(res.pets?.first.name, 'Mechanical Squirrel');
     });
+
+    test('getForeverCharacterRaidEncounters - 200 OK', () async {
+      final ForeverCharacterClient client = makeClient((
+        http.Request req,
+      ) async {
+        expect(
+          req.url.path,
+          '/profile/wow/character/ada-brightwood/encounters/raids',
+        );
+        expect(req.url.queryParameters['namespace'], 'profile-forever-eu');
+        return http.Response(
+          '{"expansions":[{"expansion":{"id":68,"name":"Classic"},"instances":'
+          '[{"instance":{"id":741,"name":"Molten Core"},"modes":[{"progress":'
+          '{"encounters":[{"encounter":{"id":672,"name":"Ragnaros"},'
+          '"completed_count":5,"last_kill_timestamp":1700000000}]}}]}]}]}',
+          200,
+        );
+      });
+      final ForeverCharacterEncountersResponse res = await client
+          .getForeverCharacterRaidEncounters(
+            accessToken: accessToken,
+            region: region,
+            locale: locale,
+            slug: slug,
+          );
+      expect(res.expansions.first.expansionName, 'Classic');
+      expect(res.expansions.first.instances.first.instanceName, 'Molten Core');
+      expect(
+        res.expansions.first.instances.first.encounters.first.encounterName,
+        'Ragnaros',
+      );
+      expect(
+        res.expansions.first.instances.first.encounters.first.completedCount,
+        5,
+      );
+    });
+
+    test(
+      'getForeverCharacterRaidEncounters - 404 BLZWEBAPI00000404 throws BattleNetNotFoundException',
+      () async {
+        final ForeverCharacterClient client = makeClient(
+          (_) async => http.Response(
+            '{"code":404,"type":"BLZWEBAPI00000404","detail":"Not Found"}',
+            404,
+          ),
+        );
+        expect(
+          () => client.getForeverCharacterRaidEncounters(
+            accessToken: accessToken,
+            region: region,
+            locale: locale,
+            slug: slug,
+          ),
+          throwsA(isA<BattleNetNotFoundException>()),
+        );
+      },
+    );
+
+    test('getForeverCharacterCombatStatistics - 200 OK', () async {
+      final ForeverCharacterClient client = makeClient((
+        http.Request req,
+      ) async {
+        expect(
+          req.url.path,
+          '/profile/wow/character/ada-brightwood/statistics',
+        );
+        expect(req.url.queryParameters['namespace'], 'profile-forever-eu');
+        return http.Response(
+          '{"character":{"slug":"ada-brightwood"},"health":4820,"power":6100,'
+          '"power_type":{"id":0,"name":"Mana"},'
+          '"strength":{"base":35,"effective":42},'
+          '"agility":{"base":40,"effective":45},'
+          '"intellect":{"base":140,"effective":355},'
+          '"stamina":{"base":90,"effective":280},'
+          '"spirit":{"base":120,"effective":210},'
+          '"spell_crit":{"rating":0,"rating_bonus":0.0,"value":14.25},'
+          '"spell_haste":{"rating":0,"rating_bonus":0.0,"value":2.5},'
+          '"spell_hit":{"rating":0,"rating_bonus":0.0,"value":8.0},'
+          '"spell_power":420,"attack_power":110,'
+          '"armor":{"base":900,"effective":1450},'
+          '"dodge":{"rating":0,"rating_bonus":0.0,"value":4.1},'
+          '"parry":{"rating":0,"rating_bonus":0.0,"value":0.0},'
+          '"block":{"rating":0,"rating_bonus":0.0,"value":0.0}}',
+          200,
+        );
+      });
+      final ForeverCharacterCombatStatisticsResponse res = await client
+          .getForeverCharacterCombatStatistics(
+            accessToken: accessToken,
+            region: region,
+            locale: locale,
+            slug: slug,
+          );
+      expect(res.characterSlug, 'ada-brightwood');
+      expect(res.health, 4820);
+      expect(res.power, 6100);
+      expect(res.powerTypeName, 'Mana');
+      expect(res.intellect?.effective, 355);
+      expect(res.spirit?.effective, 210);
+      expect(res.spellCrit?.value, 14.25);
+      expect(res.spellPower, 420);
+      expect(res.armor?.effective, 1450);
+      expect(res.dodge?.value, 4.1);
+    });
+
+    test(
+      'getForeverCharacterCombatStatistics - 404 BLZWEBAPI00000404 throws BattleNetNotFoundException',
+      () async {
+        final ForeverCharacterClient client = makeClient(
+          (_) async => http.Response(
+            '{"code":404,"type":"BLZWEBAPI00000404","detail":"Not Found"}',
+            404,
+          ),
+        );
+        expect(
+          () => client.getForeverCharacterCombatStatistics(
+            accessToken: accessToken,
+            region: region,
+            locale: locale,
+            slug: slug,
+          ),
+          throwsA(isA<BattleNetNotFoundException>()),
+        );
+      },
+    );
+
+    test('getForeverCharacterPvpBracketStatistics - 200 OK', () async {
+      final ForeverCharacterClient client = makeClient((
+        http.Request req,
+      ) async {
+        expect(
+          req.url.path,
+          '/profile/wow/character/ada-brightwood/pvp-bracket/2v2',
+        );
+        expect(req.url.queryParameters['namespace'], 'profile-forever-eu');
+        return http.Response(
+          '{"character":{"slug":"ada-brightwood"},'
+          '"bracket":{"id":1,"type":"ARENA_2v2"},'
+          '"faction":{"type":"ALLIANCE"},'
+          '"rating":1850,"season":{"id":1},"tier":{"id":2},'
+          '"season_match_statistics":{"played":40,"won":25,"lost":15},'
+          '"weekly_match_statistics":{"played":10,"won":7,"lost":3}}',
+          200,
+        );
+      });
+      final ForeverCharacterPvpBracketResponse res = await client
+          .getForeverCharacterPvpBracketStatistics(
+            accessToken: accessToken,
+            region: region,
+            locale: locale,
+            slug: slug,
+            pvpBracket: '2v2',
+          );
+      expect(res.characterSlug, 'ada-brightwood');
+      expect(res.bracketId, 1);
+      expect(res.bracketType, 'ARENA_2v2');
+      expect(res.factionType, 'ALLIANCE');
+      expect(res.rating, 1850);
+      expect(res.seasonId, 1);
+      expect(res.tierId, 2);
+      expect(res.seasonMatchStatistics?.played, 40);
+      expect(res.seasonMatchStatistics?.won, 25);
+      expect(res.seasonMatchStatistics?.lost, 15);
+      expect(res.weeklyMatchStatistics?.won, 7);
+    });
+
+    test(
+      'getForeverCharacterPvpBracketStatistics - 404 BLZWEBAPI00000404 throws BattleNetNotFoundException',
+      () async {
+        final ForeverCharacterClient client = makeClient(
+          (_) async => http.Response(
+            '{"code":404,"type":"BLZWEBAPI00000404","detail":"Not Found"}',
+            404,
+          ),
+        );
+        expect(
+          () => client.getForeverCharacterPvpBracketStatistics(
+            accessToken: accessToken,
+            region: region,
+            locale: locale,
+            slug: slug,
+            pvpBracket: '3v3',
+          ),
+          throwsA(isA<BattleNetNotFoundException>()),
+        );
+      },
+    );
   });
 }

@@ -179,6 +179,387 @@ void main() {
         isNull,
       );
     });
+
+    test('Expanded ForeverCharacterProfileResponse & ForeverCharacterGuild', () {
+      const String raw =
+          '{"id":999,"slug":"ada-brightwood","name":"Ada","surname":"Brightwood",'
+          '"level":60,"experience":0,"achievement_points":1200,'
+          '"gender":{"type":"FEMALE"},"race":{"id":1,"name":"Human"},'
+          '"character_class":{"id":8,"name":"Mage"},'
+          '"faction":{"type":"ALLIANCE","name":"Alliance"},'
+          '"guild":{"id":42,"name":"Order of Elune","faction":{"type":"ALLIANCE","name":"Alliance"}},'
+          '"last_login_timestamp":1700000000000,'
+          '"ruleset":{"id":1,"name":"Normal","slug":"normal"},'
+          '"average_item_level":68,"equipped_item_level":66,'
+          '"active_title":{"id":1,"name":"Private","display_string":"Private {name}"},'
+          '"active_spec":{"id":64,"name":"Frost"}}';
+      checkValue(() => ForeverCharacterProfileResponse.fromRawJson(raw));
+      final ForeverCharacterProfileResponse p =
+          ForeverCharacterProfileResponse.fromRawJson(raw);
+      expect(p.id, 999);
+      expect(p.experience, 0);
+      expect(p.raceName, 'Human');
+      expect(p.className, 'Mage');
+      expect(p.factionType, 'ALLIANCE');
+      expect(p.factionName, 'Alliance');
+      expect(p.guild?.id, 42);
+      expect(p.guild?.name, 'Order of Elune');
+      expect(p.guild?.factionType, 'ALLIANCE');
+      expect(p.guild?.factionName, 'Alliance');
+      expect(p.lastLoginTimestamp, 1700000000000);
+      expect(p.rulesetId, 1);
+      expect(p.rulesetName, 'Normal');
+      expect(p.rulesetSlug, 'normal');
+      expect(p.averageItemLevel, 68);
+      expect(p.equippedItemLevel, 66);
+      expect(p.activeTitleId, 1);
+      expect(p.activeTitleName, 'Private');
+      expect(p.activeTitleDisplayString, 'Private {name}');
+      expect(p.activeSpecId, 64);
+      expect(p.activeSpecName, 'Frost');
+      checkValue(
+        () => ForeverCharacterGuild.fromJson(const <String, dynamic>{
+          'id': 42,
+          'name': 'Order of Elune',
+        }),
+      );
+    });
+
+    test(
+      'Expanded ForeverEquippedItem (quality, enchantments, set, sockets, stats)',
+      () {
+        const String raw =
+            '{"character":{"slug":"ada-brightwood"},"equipped_items":['
+            '{"item":{"id":16795},"slot":{"type":"HEAD","name":"Head"},'
+            '"name":"Arcanist Crown","item_level":66,'
+            '"quality":{"type":"EPIC","name":"Epic"},'
+            '"enchantments":[{"enchantment_id":2544,"display_string":"Enchanted: +8 Spell Power",'
+            '"enchantment_slot":{"id":0,"type":"PERMANENT"},'
+            '"source_item":{"id":18330,"name":"Arcanum of Focus"}}],'
+            '"set":{"item_set":{"id":201,"name":"Arcanist Regalia"},'
+            '"display_string":"Arcanist Regalia (3/8)",'
+            '"items":[{"item":{"id":16795},"is_equipped":true},'
+            '{"item":{"id":16796},"is_equipped":true},'
+            '{"item":{"id":16797},"is_equipped":false}],'
+            '"effects":[{"display_string":"(3) Set: +18 Spell Power","required_count":3,"is_active":true}]},'
+            '"sockets":[{"socket_type":{"type":"PRISMATIC","name":"Prismatic Socket"},'
+            '"item":{"id":100,"name":"Ruby"},"display_string":"+10 Intellect"}],'
+            '"stats":[{"type":{"type":"INTELLECT","name":"Intellect"},"value":27,'
+            '"display":{"display_string":"+27 Intellect"},"is_negated":false,"is_equip_bonus":false}]}]}';
+        final ForeverCharacterEquipmentResponse eq =
+            ForeverCharacterEquipmentResponse.fromRawJson(raw);
+        final ForeverEquippedItem item = eq.equippedItems!.first;
+        expect(item.slotName, 'Head');
+        expect(item.itemLevel, 66);
+        expect(item.qualityType, 'EPIC');
+        expect(item.qualityName, 'Epic');
+        expect(item.enchantments?.first.enchantmentId, 2544);
+        expect(
+          item.enchantments?.first.displayString,
+          'Enchanted: +8 Spell Power',
+        );
+        expect(item.enchantments?.first.slotId, 0);
+        expect(item.enchantments?.first.slotType, 'PERMANENT');
+        expect(item.enchantments?.first.sourceItemId, 18330);
+        expect(item.enchantments?.first.sourceItemName, 'Arcanum of Focus');
+        expect(item.itemSet?.id, 201);
+        expect(item.itemSet?.name, 'Arcanist Regalia');
+        expect(item.itemSet?.displayString, 'Arcanist Regalia (3/8)');
+        expect(item.itemSet?.equippedCount, 2);
+        expect(item.itemSet?.totalCount, 3);
+        expect(item.itemSet?.effects?.first.requiredCount, 3);
+        expect(item.itemSet?.effects?.first.isActive, isTrue);
+        expect(item.sockets?.first.socketType, 'PRISMATIC');
+        expect(item.sockets?.first.socketTypeName, 'Prismatic Socket');
+        expect(item.sockets?.first.itemId, 100);
+        expect(item.sockets?.first.itemName, 'Ruby');
+        expect(item.sockets?.first.displayString, '+10 Intellect');
+        expect(item.stats?.first.type, 'INTELLECT');
+        expect(item.stats?.first.name, 'Intellect');
+        expect(item.stats?.first.value, 27);
+        expect(item.stats?.first.displayString, '+27 Intellect');
+        expect(item.stats?.first.isNegated, isFalse);
+        expect(item.stats?.first.isEquipBonus, isFalse);
+
+        checkValue(
+          () => ForeverItemEnchantment.fromJson(const <String, dynamic>{
+            'enchantment_id': 1,
+          }),
+        );
+        checkValue(
+          () => ForeverItemSet.fromJson(const <String, dynamic>{
+            'item_set': <String, dynamic>{'id': 1},
+          }),
+        );
+        checkValue(
+          () => ForeverItemSetEffect.fromJson(const <String, dynamic>{
+            'required_count': 2,
+            'display_string': 'd',
+          }),
+        );
+        checkValue(
+          () => ForeverItemSocket.fromJson(const <String, dynamic>{
+            'socket_type': <String, dynamic>{'type': 'RED'},
+            'item': <String, dynamic>{'id': 1},
+          }),
+        );
+        checkValue(
+          () => ForeverItemStat.fromJson(const <String, dynamic>{
+            'type': <String, dynamic>{'type': 'STR'},
+            'value': 10,
+          }),
+        );
+      },
+    );
+
+    test(
+      'Expanded ForeverCharacterPvpSummaryResponse & ForeverCharacterPvpBracketResponse',
+      () {
+        const String raw =
+            '{"honor_level":10,"honorable_kills":2500,"dishonorable_kills":2,'
+            '"pvp_rank":11,"weekly_honor":45000,"standing":12,'
+            '"pvp_map_statistics":['
+            '{"world_map":{"id":489,"name":"Warsong Gulch"},'
+            '"match_statistics":{"played":50,"won":32,"lost":18}},'
+            '{"world_map":{"id":529,"name":"Arathi Basin"},'
+            '"matches_played":20,"matches_won":12,"matches_lost":8}],'
+            '"brackets":[{"href":"https://eu.api.blizzard.com/profile/wow/character/ada-brightwood/pvp-bracket/2v2?namespace=profile-forever-eu"}]}';
+        checkValue(() => ForeverCharacterPvpSummaryResponse.fromRawJson(raw));
+        final ForeverCharacterPvpSummaryResponse pvp =
+            ForeverCharacterPvpSummaryResponse.fromRawJson(raw);
+        expect(pvp.dishonorableKills, 2);
+        expect(pvp.pvpRank, 11);
+        expect(pvp.weeklyHonor, 45000);
+        expect(pvp.standing, 12);
+        expect(pvp.pvpMapStatistics?.length, 2);
+        expect(pvp.pvpMapStatistics?.first.worldMapId, 489);
+        expect(pvp.pvpMapStatistics?.first.worldMapName, 'Warsong Gulch');
+        expect(pvp.pvpMapStatistics?.first.matchesPlayed, 50);
+        expect(pvp.pvpMapStatistics?.first.matchesWon, 32);
+        expect(pvp.pvpMapStatistics?.first.matchesLost, 18);
+        expect(pvp.pvpMapStatistics?.last.matchesPlayed, 20);
+        expect(pvp.pvpMapStatistics?.last.matchesWon, 12);
+        expect(pvp.pvpMapStatistics?.last.matchesLost, 8);
+        expect(pvp.brackets?.first.bracketId, '2v2');
+
+        checkValue(
+          () => ForeverPvpMapStatistic.fromJson(const <String, dynamic>{
+            'world_map': <String, dynamic>{'id': 489, 'name': 'WSG'},
+            'played': 10,
+            'won': 6,
+            'lost': 4,
+          }),
+        );
+        checkValue(
+          () => ForeverPvpBracketRef.fromJson(const <String, dynamic>{
+            'href':
+                'https://eu.api.blizzard.com/profile/wow/character/a-b/pvp-bracket/3v3',
+          }),
+        );
+
+        const String bracketRaw =
+            '{"character":{"slug":"ada-brightwood"},'
+            '"bracket":{"id":1,"type":"ARENA_2v2"},"rating":1900,'
+            '"season_match_statistics":{"played":30,"won":20,"lost":10}}';
+        checkValue(
+          () => ForeverCharacterPvpBracketResponse.fromRawJson(bracketRaw),
+        );
+        checkValue(
+          () => ForeverPvpMatchStatistics.fromJson(const <String, dynamic>{
+            'played': 10,
+            'won': 6,
+            'lost': 4,
+          }),
+        );
+        final ForeverCharacterPvpBracketResponse emptyBracket =
+            ForeverCharacterPvpBracketResponse.fromRawJson('{}');
+        expect(emptyBracket.rating, isNull);
+        expect(emptyBracket.seasonMatchStatistics, isNull);
+      },
+    );
+
+    test('Expanded ForeverReputationEntry & ForeverReputationStanding', () {
+      const String raw =
+          '{"reputations":[{"faction":{"id":72,"name":"Stormwind"},'
+          '"standing":{"raw":21500,"value":500,"max":21000,"tier":6,"name":"Revered"}}]}';
+      final ForeverCharacterReputationsResponse reps =
+          ForeverCharacterReputationsResponse.fromRawJson(raw);
+      final ForeverReputationEntry entry = reps.reputations.first;
+      expect(entry.standing, 500);
+      expect(entry.standingRaw, 21500);
+      expect(entry.standingMax, 21000);
+      expect(entry.standingTier, 6);
+      expect(entry.standingName, 'Revered');
+      expect(entry.standingDetails?.value, 500);
+      checkValue(
+        () => ForeverReputationStanding.fromJson(const <String, dynamic>{
+          'raw': 21500,
+          'value': 500,
+          'max': 21000,
+          'tier': 6,
+          'name': 'Revered',
+        }),
+      );
+    });
+
+    test('Expanded ForeverProfessionEntry, tiers, and knownRecipes', () {
+      const String raw =
+          '{"primaries":[{"profession":{"id":171,"name":"Alchemy"},'
+          '"tiers":[{"tier":{"id":2485,"name":"Artisan Alchemy"},'
+          '"skill_points":300,"max_skill_points":300,'
+          '"known_recipes":[{"id":17556,"name":"Major Healing Potion"}]}]}],'
+          '"secondaries":[{"profession":{"id":185,"name":"Cooking"},'
+          '"skill_points":225,"max_skill_points":300}]}';
+      final ForeverCharacterProfessionsResponse profs =
+          ForeverCharacterProfessionsResponse.fromRawJson(raw);
+      final ForeverProfessionEntry alch = profs.primaries.first;
+      expect(alch.tierId, 2485);
+      expect(alch.tierName, 'Artisan Alchemy');
+      expect(alch.knownRecipes?.first.id, 17556);
+      expect(alch.knownRecipes?.first.name, 'Major Healing Potion');
+      expect(alch.tiers?.length, 1);
+      expect(profs.secondaries.first.skillPoints, 225);
+      expect(profs.secondaries.first.maxSkillPoints, 300);
+
+      checkValue(
+        () => ForeverProfessionTier.fromJson(const <String, dynamic>{
+          'tier': <String, dynamic>{'id': 1, 'name': 'Artisan'},
+          'skill_points': 300,
+          'max_skill_points': 300,
+        }),
+      );
+      checkValue(
+        () => ForeverRecipeRef.fromJson(const <String, dynamic>{
+          'id': 17556,
+          'name': 'Major Healing Potion',
+        }),
+      );
+    });
+
+    test(
+      'Expanded ForeverCharacterSpecializationsResponse (groups, spentPoints, talents)',
+      () {
+        const String raw =
+            '{"active_specialization":{"id":64,"name":"Frost"},'
+            '"specializations":[{"specialization":{"id":64,"name":"Frost"},"spent_points":31,'
+            '"talents":[{"talent":{"id":100,"name":"Ice Barrier"},'
+            '"spell_tooltip":{"spell":{"id":11426,"name":"Ice Barrier"},"description":"Shields you."},'
+            '"talent_rank":1,"tier_index":6,"column_index":1}]}],'
+            '"specialization_groups":[{"is_active":true,"specializations":['
+            '{"specialization_name":"Arcane","spent_points":20,"talents":[]},'
+            '{"specialization_name":"Frost","spent_points":31,"talents":['
+            '{"talent":{"id":100},"spell_tooltip":{"spell":{"id":11426,"name":"Ice Barrier"}},"rank":1}]}]}]}';
+        final ForeverCharacterSpecializationsResponse specs =
+            ForeverCharacterSpecializationsResponse.fromRawJson(raw);
+        expect(specs.specializations.first.spentPoints, 31);
+        final ForeverTalentEntry t = specs.specializations.first.talents!.first;
+        expect(t.talentId, 100);
+        expect(t.talentName, 'Ice Barrier');
+        expect(t.spellId, 11426);
+        expect(t.description, 'Shields you.');
+        expect(t.rank, 1);
+        expect(t.tierIndex, 6);
+        expect(t.columnIndex, 1);
+        expect(specs.specializationGroups?.first.isActive, isTrue);
+        expect(
+          specs.specializationGroups?.first.specializations.first.specName,
+          'Arcane',
+        );
+        expect(
+          specs.specializationGroups?.first.specializations.first.spentPoints,
+          20,
+        );
+        expect(
+          specs
+              .specializationGroups
+              ?.first
+              .specializations
+              .last
+              .talents
+              ?.first
+              .talentName,
+          'Ice Barrier',
+        );
+
+        checkValue(
+          () => ForeverSpecGroup.fromJson(const <String, dynamic>{
+            'is_active': true,
+            'specializations': <dynamic>[],
+          }),
+        );
+        checkValue(
+          () => ForeverTalentEntry.fromJson(const <String, dynamic>{
+            'talent': <String, dynamic>{'id': 100, 'name': 'Ice Barrier'},
+            'talent_rank': 1,
+          }),
+        );
+      },
+    );
+
+    test(
+      'ForeverCharacterCombatStatisticsResponse, ForeverStatValue, ForeverRatingStat',
+      () {
+        const String raw =
+            '{"character":{"slug":"ada-brightwood"},"health":4500,"power":5000,'
+            '"power_type":{"id":0,"name":"Mana"},'
+            '"strength":{"base":30,"effective":40},'
+            '"agility":55,'
+            '"intellect":{"base":120,"effective":300},'
+            '"stamina":{"base":80,"effective":250},'
+            '"spirit":{"base":100,"effective":180},'
+            '"melee_crit":{"rating":10,"rating_bonus":1.2,"value":5.5},'
+            '"melee_haste":3.0,'
+            '"melee_hit":{"rating":0,"value":2.0},'
+            '"ranged_crit":{"value":4.5},"ranged_haste":{"value":1.0},"ranged_hit":{"value":1.0},'
+            '"spell_crit":{"value":15.2},"spell_haste":{"value":2.0},"spell_hit":{"value":6.0},'
+            '"spell_power":380,"spell_penetration":20,'
+            '"attack_power":120,"ranged_attack_power":90,'
+            '"main_hand_damage_min":40.5,"main_hand_damage_max":85.5,'
+            '"main_hand_speed":2.4,"main_hand_dps":26.25,'
+            '"off_hand_damage_min":0.0,"off_hand_damage_max":0.0,'
+            '"off_hand_speed":0.0,"off_hand_dps":0.0,'
+            '"mana_regen":45.0,"mana_regen_combat":15.0,'
+            '"armor":{"base":800,"effective":1200},'
+            '"defense":{"base":300,"effective":305},'
+            '"dodge":{"value":4.2},"parry":{"value":0.0},"block":{"value":0.0},'
+            '"block_value":0,"mastery":{"value":0.0},'
+            '"versatility":0.0,"versatility_damage_done_bonus":0.0,'
+            '"versatility_healing_done_bonus":0.0,"versatility_damage_taken_bonus":0.0}';
+        checkValue(
+          () => ForeverCharacterCombatStatisticsResponse.fromRawJson(raw),
+        );
+        final ForeverCharacterCombatStatisticsResponse stats =
+            ForeverCharacterCombatStatisticsResponse.fromRawJson(raw);
+        expect(stats.strength?.base, 30);
+        expect(stats.strength?.effective, 40);
+        expect(stats.agility?.effective, 55);
+        expect(stats.meleeHaste?.value, 3.0);
+        expect(stats.spellPower, 380);
+        expect(stats.spellPenetration, 20);
+        expect(stats.mainHandDps, 26.25);
+        expect(stats.defense?.effective, 305);
+
+        final ForeverCharacterCombatStatisticsResponse empty =
+            ForeverCharacterCombatStatisticsResponse.fromRawJson('{}');
+        expect(empty.health, isNull);
+        expect(empty.strength, isNull);
+        expect(empty.meleeCrit, isNull);
+
+        checkValue(
+          () => ForeverStatValue.tryParse(const <String, dynamic>{
+            'base': 1,
+            'effective': 2,
+          })!,
+        );
+        checkValue(
+          () => ForeverRatingStat.tryParse(const <String, dynamic>{
+            'rating': 1,
+            'rating_bonus': 0.5,
+            'value': 5.0,
+          })!,
+        );
+      },
+    );
   });
 
   group('Forever account, item and ruleset models', () {
