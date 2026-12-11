@@ -2,6 +2,7 @@ import 'package:battle_net/src/constants/battle_net_locale.dart';
 import 'package:battle_net/src/constants/battle_net_namespace.dart';
 import 'package:battle_net/src/constants/battle_net_region.dart';
 import 'package:battle_net/src/utils/api_client.dart';
+import 'package:battle_net/src/utils/http_utils.dart';
 
 import 'models/character_models.dart';
 
@@ -14,7 +15,7 @@ class CharacterProfileClient extends ApiClient {
   CharacterProfileClient({required super.connectionTimeout, super.client});
 
   String _basePath(String realmSlug, String characterName) =>
-      '/profile/wow/character/$realmSlug/${characterName.toLowerCase()}';
+      '/profile/wow/character/${encodePathSegment(realmSlug)}/${encodePathSegment(characterName.toLowerCase())}';
 
   /// Returns a profile summary for a character.
   Future<CharacterProfileResponse> getCharacterProfile({
@@ -375,7 +376,8 @@ class CharacterProfileClient extends ApiClient {
     region: region,
     namespace: namespace,
     locale: locale,
-    path: '${_basePath(realmSlug, characterName)}/pvp-bracket/$pvpBracket',
+    path:
+        '${_basePath(realmSlug, characterName)}/pvp-bracket/${encodePathSegment(pvpBracket)}',
     parse: CharacterPvpBracketResponse.new,
   );
 

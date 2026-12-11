@@ -71,19 +71,29 @@ class OauthClient {
   ///
   /// [redirectUri] is the URI to which the user will be redirected after authorization.
   /// [scope] is a list of [BattleNetScope] values defining the requested permissions.
+  /// [state] is an optional opaque CSRF-protection token (recommended by RFC 6749).
+  /// [codeChallenge] is an optional PKCE code challenge (RFC 7636).
+  /// [codeChallengeMethod] defaults to `'S256'` when [codeChallenge] is provided.
   ///
   /// Returns a [Uri] for the authorization request.
   Uri buildAuthorizationUri({
     required Uri redirectUri,
     required List<BattleNetScope> scope,
+    String? state,
+    String? codeChallenge,
+    String? codeChallengeMethod,
   }) {
-    return Uri.parse(
-      'https://oauth.battle.net/authorize'
-      '?response_type=code'
-      '&client_id=$_clientId'
-      '&redirect_uri=$redirectUri'
-      '&scope=${scope.fold('', (String previousValue, BattleNetScope element) => '$previousValue${element.name} ')}',
-    );
+    final Map<String, String> queryParams = <String, String>{
+      'response_type': 'code',
+      'client_id': _clientId,
+      'redirect_uri': redirectUri.toString(),
+      'scope': scope.map((BattleNetScope e) => e.name).join(' '),
+      if (state != null) 'state': state,
+      if (codeChallenge != null) 'code_challenge': codeChallenge,
+      if (codeChallenge != null)
+        'code_challenge_method': codeChallengeMethod ?? 'S256',
+    };
+    return Uri.https('oauth.battle.net', '/authorize', queryParams);
   }
 
   /// The access token request is the second part of the authorization code flow.
@@ -95,11 +105,14 @@ class OauthClient {
   ///
   /// [redirectUri] is the URI to which the user was redirected after authorization.
   /// [code] is the authorization code received from the authorization server.
+  /// [codeVerifier] is the optional PKCE code verifier matching the earlier
+  /// `codeChallenge`.
   ///
   /// Returns an [AuthorizationCodeResponse] containing the access token and other details.
   Future<AuthorizationCodeResponse> postAuthorizationCode({
     required Uri redirectUri,
     required String code,
+    String? codeVerifier,
   }) async {
     final Map<String, String> headers = <String, String>{
       'Authorization': 'Basic $_auth',
@@ -113,6 +126,7 @@ class OauthClient {
       'grant_type': 'authorization_code',
       'redirect_uri': '$redirectUri',
       'code': code,
+      if (codeVerifier != null) 'code_verifier': codeVerifier,
     };
     request.headers.addAll(headers);
 
@@ -183,7 +197,7 @@ class OauthClient {
     };
     final http.Request request = http.Request(
       'GET',
-      Uri.parse('https://eu.battle.net/oauth/userinfo'),
+      Uri.parse('https://oauth.battle.net/userinfo'),
     );
     request.headers.addAll(headers);
 

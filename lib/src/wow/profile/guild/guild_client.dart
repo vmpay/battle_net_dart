@@ -2,6 +2,7 @@ import 'package:battle_net/src/constants/battle_net_locale.dart';
 import 'package:battle_net/src/constants/battle_net_namespace.dart';
 import 'package:battle_net/src/constants/battle_net_region.dart';
 import 'package:battle_net/src/utils/api_client.dart';
+import 'package:battle_net/src/utils/http_utils.dart';
 
 import 'models/guild_models.dart';
 
@@ -14,7 +15,7 @@ class GuildClient extends ApiClient {
   GuildClient({required super.connectionTimeout, super.client});
 
   String _basePath(String realmSlug, String nameSlug) =>
-      '/data/wow/guild/$realmSlug/${nameSlug.toLowerCase()}';
+      '/data/wow/guild/${encodePathSegment(realmSlug)}/${encodePathSegment(nameSlug.toLowerCase())}';
 
   /// Returns a guild's summary profile.
   Future<GuildResponse> getGuild({

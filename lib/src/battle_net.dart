@@ -47,6 +47,8 @@ import 'wow/wow_api.dart';
 class BattleNet {
   final String _auth;
   final String _clientId;
+  final http.Client _httpClient;
+  final bool _ownsHttpClient;
 
   /// The connection timeout in milliseconds for API requests.
   final int connectionTimeout;
@@ -92,49 +94,51 @@ class BattleNet {
     this.foreverStaticVersion = '1.60.1_70399',
     http.Client? httpClient,
   }) : _clientId = clientId,
-       _auth = base64.encode(utf8.encode('$clientId:$clientSecret')) {
+       _auth = base64.encode(utf8.encode('$clientId:$clientSecret')),
+       _httpClient = httpClient ?? http.Client(),
+       _ownsHttpClient = httpClient == null {
     Logger.init(logLevel: logLevel, enableReleaseLogging: enableReleaseLogging);
     _oauthClient = OauthClient(
       auth: _auth,
       clientId: _clientId,
       connectionTimeout: connectionTimeout,
-      httpClient: httpClient,
+      httpClient: _httpClient,
     );
     _tokenClient = TokenClient(
       connectionTimeout: connectionTimeout,
-      client: httpClient,
+      client: _httpClient,
     );
     _connectedRealmClient = ConnectedRealmClient(
       connectionTimeout: connectionTimeout,
-      client: httpClient,
+      client: _httpClient,
     );
     _mythicKeystoneDungeonClient = MythicKeystoneDungeonClient(
       connectionTimeout: connectionTimeout,
-      client: httpClient,
+      client: _httpClient,
     );
     _mythicKeystoneAffixClient = MythicKeystoneAffixClient(
       connectionTimeout: connectionTimeout,
-      client: httpClient,
+      client: _httpClient,
     );
     _foreverCharacterClient = ForeverCharacterClient(
       connectionTimeout: connectionTimeout,
-      client: httpClient,
+      client: _httpClient,
     );
     _foreverAccountClient = ForeverAccountClient(
       connectionTimeout: connectionTimeout,
-      client: httpClient,
+      client: _httpClient,
     );
     _foreverItemClient = ForeverItemClient(
       connectionTimeout: connectionTimeout,
-      client: httpClient,
+      client: _httpClient,
     );
     _foreverRulesetClient = ForeverRulesetClient(
       connectionTimeout: connectionTimeout,
-      client: httpClient,
+      client: _httpClient,
     );
     wow = WowApi(
       connectionTimeout: connectionTimeout,
-      httpClient: httpClient,
+      httpClient: _httpClient,
       token: _tokenClient,
       connectedRealm: _connectedRealmClient,
       mythicKeystoneDungeon: _mythicKeystoneDungeonClient,
@@ -144,6 +148,14 @@ class BattleNet {
       foreverItem: _foreverItemClient,
       foreverRuleset: _foreverRulesetClient,
     );
+  }
+
+  /// Closes the underlying HTTP client if it was created by this [BattleNet]
+  /// instance. No-op when a custom `httpClient` was supplied.
+  void close() {
+    if (_ownsHttpClient) {
+      _httpClient.close();
+    }
   }
 
   /// OAuthRegion start
@@ -160,15 +172,24 @@ class BattleNet {
   ///
   /// [redirectUri] is the URI to which the user will be redirected after authorization.
   /// [scope] is a list of [BattleNetScope] values defining the requested permissions.
+  /// [state] is an optional opaque CSRF-protection token (recommended by RFC 6749).
+  /// [codeChallenge] is an optional PKCE code challenge (RFC 7636).
+  /// [codeChallengeMethod] defaults to `'S256'` when [codeChallenge] is provided.
   ///
   /// Returns a [Uri] for the authorization request.
   Uri buildAuthorizationUri({
     required Uri redirectUri,
     required List<BattleNetScope> scope,
+    String? state,
+    String? codeChallenge,
+    String? codeChallengeMethod,
   }) {
     return _oauthClient.buildAuthorizationUri(
       redirectUri: redirectUri,
       scope: scope,
+      state: state,
+      codeChallenge: codeChallenge,
+      codeChallengeMethod: codeChallengeMethod,
     );
   }
 
@@ -181,15 +202,19 @@ class BattleNet {
   ///
   /// [redirectUri] is the URI to which the user was redirected after authorization.
   /// [code] is the authorization code received from the authorization server.
+  /// [codeVerifier] is the optional PKCE code verifier matching the earlier
+  /// `codeChallenge`.
   ///
   /// Returns an [AuthorizationCodeResponse] containing the access token and other details.
   Future<AuthorizationCodeResponse> postAuthorizationCode({
     required Uri redirectUri,
     required String code,
+    String? codeVerifier,
   }) async {
     return _oauthClient.postAuthorizationCode(
       redirectUri: redirectUri,
       code: code,
+      codeVerifier: codeVerifier,
     );
   }
 

@@ -48,7 +48,7 @@ class ForeverCharacterClient {
   );
 
   String _charPath(ForeverCharacterSlug slug) =>
-      '$_profileBasePath/${slug.value}';
+      '$_profileBasePath/${encodePathSegment(slug.value)}';
 
   // -------------------------------------------------------------------------
   // Profile
@@ -242,7 +242,7 @@ class ForeverCharacterClient {
     region: region,
     namespace: BattleNetNamespace.profileForever,
     locale: locale,
-    path: '${_charPath(slug)}/pvp-bracket/$pvpBracket',
+    path: '${_charPath(slug)}/pvp-bracket/${encodePathSegment(pvpBracket)}',
     parser: ForeverCharacterPvpBracketResponse.fromRawJson,
   );
 

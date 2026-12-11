@@ -557,5 +557,55 @@ void main() {
         );
       },
     );
+
+    test(
+      'rejects path traversal and delimiter injection in slug and pvpBracket',
+      () async {
+        final List<String> rawPaths = <String>[];
+        final ForeverCharacterClient client = makeClient((
+          http.Request req,
+        ) async {
+          rawPaths.add(req.url.path);
+          return http.Response('{}', 200);
+        });
+        expect(
+          () => client.getForeverCharacterPvpBracketStatistics(
+            accessToken: accessToken,
+            region: region,
+            locale: locale,
+            slug: const ForeverCharacterSlug.fromSlug('../evil/slug'),
+            pvpBracket: '2v2',
+          ),
+          throwsA(isA<ArgumentError>()),
+        );
+        expect(
+          () => client.getForeverCharacterPvpBracketStatistics(
+            accessToken: accessToken,
+            region: region,
+            locale: locale,
+            slug: slug,
+            pvpBracket: '../../other',
+          ),
+          throwsA(isA<ArgumentError>()),
+        );
+        expect(
+          () => client.getForeverCharacterProfile(
+            accessToken: accessToken,
+            region: region,
+            locale: locale,
+            slug: const ForeverCharacterSlug.fromSlug('..'),
+          ),
+          throwsA(isA<ArgumentError>()),
+        );
+        // Non-ASCII character names are single-encoded by Uri.https
+        await client.getForeverCharacterProfile(
+          accessToken: accessToken,
+          region: region,
+          locale: locale,
+          slug: ForeverCharacterSlug(name: 'Äda', surname: 'Brightwood'),
+        );
+        expect(rawPaths.single, '/profile/wow/character/%C3%A4da-brightwood');
+      },
+    );
   });
 }

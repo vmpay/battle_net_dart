@@ -3,6 +3,7 @@ import 'package:battle_net/src/constants/battle_net_namespace.dart';
 import 'package:battle_net/src/constants/battle_net_region.dart';
 import 'package:battle_net/src/models/common/api_model.dart';
 import 'package:battle_net/src/utils/api_client.dart';
+import 'package:battle_net/src/utils/http_utils.dart';
 
 import 'models/pvp_models.dart';
 
@@ -74,7 +75,8 @@ class PvpSeasonClient extends ApiClient {
     region: region,
     namespace: namespace,
     locale: locale,
-    path: '/data/wow/pvp-season/$pvpSeasonId/pvp-leaderboard/$pvpBracket',
+    path:
+        '/data/wow/pvp-season/$pvpSeasonId/pvp-leaderboard/${encodePathSegment(pvpBracket)}',
     parse: PvpLeaderboardResponse.new,
   );
 

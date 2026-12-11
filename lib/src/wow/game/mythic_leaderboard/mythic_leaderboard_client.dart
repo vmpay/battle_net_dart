@@ -3,6 +3,7 @@ import 'package:battle_net/src/constants/battle_net_locale.dart';
 import 'package:battle_net/src/constants/battle_net_namespace.dart';
 import 'package:battle_net/src/constants/battle_net_region.dart';
 import 'package:battle_net/src/utils/api_client.dart';
+import 'package:battle_net/src/utils/http_utils.dart';
 
 import '../mythic_keystone_dungeon/models/mythic_keystone_models.dart';
 
@@ -73,7 +74,8 @@ class MythicRaidLeaderboardClient extends ApiClient {
     region: region,
     namespace: namespace,
     locale: locale,
-    path: '/data/wow/leaderboard/hall-of-fame/$raid/${faction.name}',
+    path:
+        '/data/wow/leaderboard/hall-of-fame/${encodePathSegment(raid)}/${faction.name}',
     parse: MythicRaidLeaderboardResponse.new,
   );
 }

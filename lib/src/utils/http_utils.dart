@@ -7,6 +7,24 @@ import 'package:http/http.dart' as http;
 /// Error code Blizzard returns in the body of "resource not found" responses.
 const String _notFoundCode = 'BLZWEBAPI00000404';
 
+/// Validates a single dynamic URL path segment before passing it to
+/// `Uri.https` (which handles single-pass UTF-8 percent-encoding).
+///
+/// Throws an [ArgumentError] if [segment] is empty, a dot segment (`.` or `..`),
+/// or contains path/query/fragment delimiters (`/`, `\`, `?`, `#`).
+String encodePathSegment(String segment) {
+  if (segment.isEmpty ||
+      segment == '.' ||
+      segment == '..' ||
+      segment.contains('/') ||
+      segment.contains(r'\') ||
+      segment.contains('?') ||
+      segment.contains('#')) {
+    throw ArgumentError.value(segment, 'segment', 'Invalid URL path segment');
+  }
+  return segment;
+}
+
 /// Returns the base URL for Battle.net API requests based on the provided [region].
 ///
 /// [region] The Battle.net region (e.g., [BattleNetRegion.us], [BattleNetRegion.eu]).
@@ -19,7 +37,7 @@ String getBattleNetBaseUrl(BattleNetRegion region) {
 /// Performs a GET request to the Battle.net API.
 ///
 /// [client] The HTTP client to use for the request.
-/// [connectionTimeout] The timeout duration for the request in seconds.
+/// [connectionTimeout] The timeout duration for the request in milliseconds.
 /// [accessToken] The access token for authentication.
 /// [region] The Battle.net region for the request.
 /// [namespace] The Battle.net namespace for the request.
@@ -80,7 +98,7 @@ Future<T> doGet<T>({
             // For WoW Game Data APIs, 'namespace' is usually a query parameter.
           },
         )
-        .timeout(Duration(seconds: connectionTimeout));
+        .timeout(Duration(milliseconds: connectionTimeout));
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return parser(response.body);

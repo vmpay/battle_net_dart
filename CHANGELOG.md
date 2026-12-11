@@ -1,3 +1,11 @@
+## 0.4.7
+
+- Security & reliability improvements:
+  - Added optional `state`, `codeChallenge`, and `codeChallengeMethod` to `buildAuthorizationUri`, and optional `codeVerifier` to `postAuthorizationCode`, using `Uri.https` to prevent query parameter injection.
+  - Updated `getUserInfo` to use the global `https://oauth.battle.net/userinfo` endpoint instead of hardcoded `eu.battle.net`.
+  - Percent-encoded and validated dynamic URL path segments across character, guild, realm, PvP, and leaderboard clients to prevent path traversal.
+  - Fixed `doGet` timeout unit mismatch (`Duration(milliseconds: connectionTimeout)` instead of seconds), shared a single default `http.Client` across `BattleNet` sub-clients, and added `BattleNet.close()`.
+
 ## 0.4.6
 
 - Expanded WoW: Forever (`profile-forever-{region}`) character profile support:

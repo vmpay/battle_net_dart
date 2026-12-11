@@ -3,6 +3,7 @@ import 'package:battle_net/src/constants/battle_net_namespace.dart';
 import 'package:battle_net/src/constants/battle_net_region.dart';
 import 'package:battle_net/src/models/common/api_model.dart';
 import 'package:battle_net/src/utils/api_client.dart';
+import 'package:battle_net/src/utils/http_utils.dart';
 
 import 'models/realm_models.dart';
 
@@ -41,7 +42,7 @@ class RealmClient extends ApiClient {
     region: region,
     namespace: namespace,
     locale: locale,
-    path: '/data/wow/realm/$realmSlug',
+    path: '/data/wow/realm/${encodePathSegment(realmSlug)}',
     parse: RealmResponse.new,
   );
 

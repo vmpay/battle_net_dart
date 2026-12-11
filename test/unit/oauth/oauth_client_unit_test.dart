@@ -96,7 +96,25 @@ void main() {
       expect(uri.queryParameters['response_type'], 'code');
       expect(uri.queryParameters['client_id'], clientId);
       expect(uri.queryParameters['redirect_uri'], redirectUri.toString());
-      expect(uri.queryParameters['scope'], 'wow.profile openid ');
+      expect(uri.queryParameters['scope'], 'wow.profile openid');
+    });
+
+    test('buildAuthorizationUri with state and PKCE', () {
+      oauthClient = OauthClient(
+        auth: auth,
+        clientId: clientId,
+        connectionTimeout: connectionTimeout,
+      );
+      final Uri uri = oauthClient.buildAuthorizationUri(
+        redirectUri: Uri.parse('http://localhost/callback'),
+        scope: const <BattleNetScope>[BattleNetScope.openid],
+        state: 'opaque-state',
+        codeChallenge: 'my-challenge',
+        codeChallengeMethod: 'S256',
+      );
+      expect(uri.queryParameters['state'], 'opaque-state');
+      expect(uri.queryParameters['code_challenge'], 'my-challenge');
+      expect(uri.queryParameters['code_challenge_method'], 'S256');
     });
 
     test('postAuthorizationCode - success', () async {
@@ -111,6 +129,7 @@ void main() {
         expect(request.bodyFields['grant_type'], 'authorization_code');
         expect(request.bodyFields['redirect_uri'], 'http://localhost/callback');
         expect(request.bodyFields['code'], 'test_code');
+        expect(request.bodyFields['code_verifier'], 'test_verifier');
 
         return http.Response(
           '{"access_token":"auth_access_token","token_type":"bearer","expires_in":3600,"scope":"wow.profile openid","sub":"test_sub","id_token":"test_id_token"}',
@@ -128,6 +147,7 @@ void main() {
           .postAuthorizationCode(
             redirectUri: Uri.parse('http://localhost/callback'),
             code: 'test_code',
+            codeVerifier: 'test_verifier',
           );
 
       expect(response.accessToken, 'auth_access_token');
@@ -219,7 +239,7 @@ void main() {
     test('getUserInfo - success', () async {
       mockClient = MockClient((http.Request request) async {
         expect(request.method, 'GET');
-        expect(request.url.toString(), 'https://eu.battle.net/oauth/userinfo');
+        expect(request.url.toString(), 'https://oauth.battle.net/userinfo');
         expect(request.headers['Authorization'], 'Bearer test_access_token');
 
         return http.Response(
