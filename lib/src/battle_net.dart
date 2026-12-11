@@ -506,6 +506,21 @@ class BattleNet {
     slug: slug,
   );
 
+  /// Returns character sheet attributes and combat statistics for a Forever
+  /// character (`GET /profile/wow/character/{slug}/statistics`).
+  Future<ForeverCharacterCombatStatisticsResponse>
+  getForeverCharacterCombatStatistics({
+    required String accessToken,
+    required BattleNetRegion region,
+    required BattleNetLocale locale,
+    required ForeverCharacterSlug slug,
+  }) => _foreverCharacterClient.getForeverCharacterCombatStatistics(
+    accessToken: accessToken,
+    region: region,
+    locale: locale,
+    slug: slug,
+  );
+
   /// Returns dungeon encounter completion data for a Forever character.
   Future<ForeverCharacterEncountersResponse>
   getForeverCharacterDungeonEncounters({
@@ -514,6 +529,19 @@ class BattleNet {
     required BattleNetLocale locale,
     required ForeverCharacterSlug slug,
   }) => _foreverCharacterClient.getForeverCharacterDungeonEncounters(
+    accessToken: accessToken,
+    region: region,
+    locale: locale,
+    slug: slug,
+  );
+
+  /// Returns raid encounter completion data for a Forever character.
+  Future<ForeverCharacterEncountersResponse> getForeverCharacterRaidEncounters({
+    required String accessToken,
+    required BattleNetRegion region,
+    required BattleNetLocale locale,
+    required ForeverCharacterSlug slug,
+  }) => _foreverCharacterClient.getForeverCharacterRaidEncounters(
     accessToken: accessToken,
     region: region,
     locale: locale,
@@ -531,6 +559,23 @@ class BattleNet {
     region: region,
     locale: locale,
     slug: slug,
+  );
+
+  /// Returns PvP statistics for a specific [pvpBracket] (e.g. `2v2`, `3v3`,
+  /// `rbg`) for a Forever character.
+  Future<ForeverCharacterPvpBracketResponse>
+  getForeverCharacterPvpBracketStatistics({
+    required String accessToken,
+    required BattleNetRegion region,
+    required BattleNetLocale locale,
+    required ForeverCharacterSlug slug,
+    required String pvpBracket,
+  }) => _foreverCharacterClient.getForeverCharacterPvpBracketStatistics(
+    accessToken: accessToken,
+    region: region,
+    locale: locale,
+    slug: slug,
+    pvpBracket: pvpBracket,
   );
 
   /// Returns completed quests for a Forever character.

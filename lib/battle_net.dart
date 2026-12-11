@@ -14,6 +14,7 @@ export 'src/oauth/models/authorization_code_response.dart';
 export 'src/oauth/models/check_token_response.dart';
 export 'src/oauth/models/client_credentials_response.dart';
 export 'src/oauth/models/user_info_response.dart';
+export 'src/wow/forever/forever_character_client.dart';
 export 'src/wow/forever/forever_character_slug.dart';
 export 'src/wow/forever/models/forever_account_models.dart';
 export 'src/wow/forever/models/forever_character_models.dart';

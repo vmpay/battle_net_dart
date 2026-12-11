@@ -9,6 +9,9 @@ import 'package:meta/meta.dart';
 /// Response for `getForeverCharacterProfile`.
 @immutable
 class ForeverCharacterProfileResponse {
+  /// The character's numeric ID.
+  final int? id;
+
   /// The character's unique slug (`name-surname`).
   final String slug;
 
@@ -21,6 +24,9 @@ class ForeverCharacterProfileResponse {
   /// The character's level.
   final int level;
 
+  /// The character's current experience toward the next level.
+  final int? experience;
+
   /// The character's achievement points.
   final int? achievementPoints;
 
@@ -30,18 +36,84 @@ class ForeverCharacterProfileResponse {
   /// The character's race ID.
   final int? raceId;
 
+  /// The character's localized race name.
+  final String? raceName;
+
   /// The character's class ID.
   final int? classId;
 
+  /// The character's localized class name.
+  final String? className;
+
+  /// The character's faction type (e.g. `ALLIANCE`, `HORDE`).
+  final String? factionType;
+
+  /// The character's localized faction name.
+  final String? factionName;
+
+  /// The character's guild, if any.
+  final ForeverCharacterGuild? guild;
+
+  /// Last login timestamp in milliseconds since Unix epoch.
+  final int? lastLoginTimestamp;
+
+  /// The character's ruleset ID, if returned.
+  final int? rulesetId;
+
+  /// The character's ruleset name, if returned.
+  final String? rulesetName;
+
+  /// The character's ruleset slug, if returned.
+  final String? rulesetSlug;
+
+  /// Average item level of items in the character's inventory/equipped gear.
+  final int? averageItemLevel;
+
+  /// Average item level of currently equipped items.
+  final int? equippedItemLevel;
+
+  /// Active title ID, if a title is active.
+  final int? activeTitleId;
+
+  /// Active title name, if a title is active.
+  final String? activeTitleName;
+
+  /// Active title formatted display string (e.g. `{name} the Explorer`).
+  final String? activeTitleDisplayString;
+
+  /// Active specialization ID, if returned.
+  final int? activeSpecId;
+
+  /// Active specialization name, if returned.
+  final String? activeSpecName;
+
   const ForeverCharacterProfileResponse({
+    this.id,
     required this.slug,
     required this.name,
     this.surname,
     required this.level,
+    this.experience,
     this.achievementPoints,
     this.gender,
     this.raceId,
+    this.raceName,
     this.classId,
+    this.className,
+    this.factionType,
+    this.factionName,
+    this.guild,
+    this.lastLoginTimestamp,
+    this.rulesetId,
+    this.rulesetName,
+    this.rulesetSlug,
+    this.averageItemLevel,
+    this.equippedItemLevel,
+    this.activeTitleId,
+    this.activeTitleName,
+    this.activeTitleDisplayString,
+    this.activeSpecId,
+    this.activeSpecName,
   });
 
   factory ForeverCharacterProfileResponse.fromRawJson(String str) =>
@@ -49,16 +121,37 @@ class ForeverCharacterProfileResponse {
 
   factory ForeverCharacterProfileResponse.fromJson(Map<String, dynamic> j) =>
       ForeverCharacterProfileResponse(
+        id: (j['id'] as num?)?.toInt(),
         slug: j['slug'] as String? ?? '',
         name: j['name'] as String? ?? '',
         surname: j['surname'] as String?,
         level: (j['level'] as num?)?.toInt() ?? 0,
+        experience: (j['experience'] as num?)?.toInt(),
         achievementPoints: (j['achievement_points'] as num?)?.toInt(),
         gender: (j['gender']?['type'] != null)
             ? (j['gender']['type'] == 'MALE' ? 0 : 1)
             : null,
         raceId: (j['race']?['id'] as num?)?.toInt(),
+        raceName: j['race']?['name'] as String?,
         classId: (j['character_class']?['id'] as num?)?.toInt(),
+        className: j['character_class']?['name'] as String?,
+        factionType: j['faction']?['type'] as String?,
+        factionName: j['faction']?['name'] as String?,
+        guild: j['guild'] is Map<String, dynamic>
+            ? ForeverCharacterGuild.fromJson(j['guild'] as Map<String, dynamic>)
+            : null,
+        lastLoginTimestamp: (j['last_login_timestamp'] as num?)?.toInt(),
+        rulesetId: (j['ruleset']?['id'] as num?)?.toInt(),
+        rulesetName: j['ruleset']?['name'] as String?,
+        rulesetSlug: j['ruleset']?['slug'] as String?,
+        averageItemLevel: (j['average_item_level'] as num?)?.toInt(),
+        equippedItemLevel: (j['equipped_item_level'] as num?)?.toInt(),
+        activeTitleId: (j['active_title']?['id'] as num?)?.toInt(),
+        activeTitleName: j['active_title']?['name'] as String?,
+        activeTitleDisplayString:
+            j['active_title']?['display_string'] as String?,
+        activeSpecId: (j['active_spec']?['id'] as num?)?.toInt(),
+        activeSpecName: j['active_spec']?['name'] as String?,
       );
 
   @override
@@ -75,6 +168,43 @@ class ForeverCharacterProfileResponse {
 
   @override
   int get hashCode => Object.hash(slug, level);
+}
+
+/// Guild summary embedded in a Forever character profile.
+@immutable
+class ForeverCharacterGuild {
+  final int id;
+  final String? name;
+  final String? factionType;
+  final String? factionName;
+
+  const ForeverCharacterGuild({
+    required this.id,
+    this.name,
+    this.factionType,
+    this.factionName,
+  });
+
+  factory ForeverCharacterGuild.fromJson(Map<String, dynamic> j) =>
+      ForeverCharacterGuild(
+        id: (j['id'] as num?)?.toInt() ?? 0,
+        name: j['name'] as String?,
+        factionType: j['faction']?['type'] as String?,
+        factionName: j['faction']?['name'] as String?,
+      );
+
+  @override
+  String toString() => 'ForeverCharacterGuild{id: $id, name: $name}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverCharacterGuild &&
+          runtimeType == other.runtimeType &&
+          id == other.id;
+
+  @override
+  int get hashCode => id.hashCode;
 }
 
 // ---------------------------------------------------------------------------
@@ -129,23 +259,63 @@ class ForeverCharacterEquipmentResponse {
 class ForeverEquippedItem {
   final int itemId;
   final String? slot;
+  final String? slotName;
   final String? name;
   final int? itemLevel;
+  final String? qualityType;
+  final String? qualityName;
+  final List<ForeverItemEnchantment>? enchantments;
+  final ForeverItemSet? itemSet;
+  final List<ForeverItemSocket>? sockets;
+  final List<ForeverItemStat>? stats;
 
   const ForeverEquippedItem({
     required this.itemId,
     this.slot,
+    this.slotName,
     this.name,
     this.itemLevel,
+    this.qualityType,
+    this.qualityName,
+    this.enchantments,
+    this.itemSet,
+    this.sockets,
+    this.stats,
   });
 
-  factory ForeverEquippedItem.fromJson(Map<String, dynamic> j) =>
-      ForeverEquippedItem(
-        itemId: (j['item']?['id'] as num?)?.toInt() ?? 0,
-        slot: j['slot']?['type'] as String?,
-        name: j['name'] as String?,
-        itemLevel: (j['level']?['value'] as num?)?.toInt(),
-      );
+  factory ForeverEquippedItem.fromJson(Map<String, dynamic> j) {
+    final Map<String, dynamic>? setJson =
+        (j['set'] ?? j['item_set']) as Map<String, dynamic>?;
+    return ForeverEquippedItem(
+      itemId: (j['item']?['id'] as num?)?.toInt() ?? 0,
+      slot: j['slot']?['type'] as String?,
+      slotName: j['slot']?['name'] as String?,
+      name: j['name'] as String?,
+      itemLevel:
+          (j['level']?['value'] as num?)?.toInt() ??
+          (j['item_level'] as num?)?.toInt(),
+      qualityType: j['quality']?['type'] as String?,
+      qualityName: j['quality']?['name'] as String?,
+      enchantments: (j['enchantments'] as List<dynamic>?)
+          ?.map(
+            (dynamic e) =>
+                ForeverItemEnchantment.fromJson(e as Map<String, dynamic>),
+          )
+          .toList(),
+      itemSet: setJson != null ? ForeverItemSet.fromJson(setJson) : null,
+      sockets: (j['sockets'] as List<dynamic>?)
+          ?.map(
+            (dynamic e) =>
+                ForeverItemSocket.fromJson(e as Map<String, dynamic>),
+          )
+          .toList(),
+      stats: (j['stats'] as List<dynamic>?)
+          ?.map(
+            (dynamic e) => ForeverItemStat.fromJson(e as Map<String, dynamic>),
+          )
+          .toList(),
+    );
+  }
 
   @override
   String toString() =>
@@ -161,6 +331,227 @@ class ForeverEquippedItem {
 
   @override
   int get hashCode => Object.hash(itemId, slot);
+}
+
+/// An enchantment applied to an equipped item.
+@immutable
+class ForeverItemEnchantment {
+  final int? enchantmentId;
+  final String? displayString;
+  final int? slotId;
+  final String? slotType;
+  final int? sourceItemId;
+  final String? sourceItemName;
+
+  const ForeverItemEnchantment({
+    this.enchantmentId,
+    this.displayString,
+    this.slotId,
+    this.slotType,
+    this.sourceItemId,
+    this.sourceItemName,
+  });
+
+  factory ForeverItemEnchantment.fromJson(Map<String, dynamic> j) =>
+      ForeverItemEnchantment(
+        enchantmentId: (j['enchantment_id'] as num?)?.toInt(),
+        displayString: j['display_string'] as String?,
+        slotId: (j['enchantment_slot']?['id'] as num?)?.toInt(),
+        slotType: j['enchantment_slot']?['type'] as String?,
+        sourceItemId: (j['source_item']?['id'] as num?)?.toInt(),
+        sourceItemName: j['source_item']?['name'] as String?,
+      );
+
+  @override
+  String toString() =>
+      'ForeverItemEnchantment{id: $enchantmentId, display: $displayString}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverItemEnchantment &&
+          runtimeType == other.runtimeType &&
+          enchantmentId == other.enchantmentId &&
+          displayString == other.displayString;
+
+  @override
+  int get hashCode => Object.hash(enchantmentId, displayString);
+}
+
+/// An armor/weapon set membership on an equipped item.
+@immutable
+class ForeverItemSet {
+  final int? id;
+  final String? name;
+  final String? displayString;
+  final int? equippedCount;
+  final int? totalCount;
+  final List<ForeverItemSetEffect>? effects;
+
+  const ForeverItemSet({
+    this.id,
+    this.name,
+    this.displayString,
+    this.equippedCount,
+    this.totalCount,
+    this.effects,
+  });
+
+  factory ForeverItemSet.fromJson(Map<String, dynamic> j) {
+    final List<dynamic>? items = j['items'] as List<dynamic>?;
+    final int? equipped = items
+        ?.where(
+          (dynamic e) => e is Map<String, dynamic> && e['is_equipped'] == true,
+        )
+        .length;
+    return ForeverItemSet(
+      id: (j['item_set']?['id'] as num?)?.toInt(),
+      name: j['item_set']?['name'] as String?,
+      displayString: j['display_string'] as String?,
+      equippedCount: equipped,
+      totalCount: items?.length,
+      effects: (j['effects'] as List<dynamic>?)
+          ?.map(
+            (dynamic e) =>
+                ForeverItemSetEffect.fromJson(e as Map<String, dynamic>),
+          )
+          .toList(),
+    );
+  }
+
+  @override
+  String toString() =>
+      'ForeverItemSet{id: $id, name: $name, equipped: $equippedCount/$totalCount}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverItemSet &&
+          runtimeType == other.runtimeType &&
+          id == other.id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+/// A set bonus effect on a [ForeverItemSet].
+@immutable
+class ForeverItemSetEffect {
+  final String? displayString;
+  final int? requiredCount;
+  final bool? isActive;
+
+  const ForeverItemSetEffect({
+    this.displayString,
+    this.requiredCount,
+    this.isActive,
+  });
+
+  factory ForeverItemSetEffect.fromJson(Map<String, dynamic> j) =>
+      ForeverItemSetEffect(
+        displayString: j['display_string'] as String?,
+        requiredCount: (j['required_count'] as num?)?.toInt(),
+        isActive: j['is_active'] as bool?,
+      );
+
+  @override
+  String toString() =>
+      'ForeverItemSetEffect{required: $requiredCount, active: $isActive}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverItemSetEffect &&
+          runtimeType == other.runtimeType &&
+          requiredCount == other.requiredCount &&
+          displayString == other.displayString;
+
+  @override
+  int get hashCode => Object.hash(requiredCount, displayString);
+}
+
+/// A gem socket on an equipped item.
+@immutable
+class ForeverItemSocket {
+  final String? socketType;
+  final String? socketTypeName;
+  final int? itemId;
+  final String? itemName;
+  final String? displayString;
+
+  const ForeverItemSocket({
+    this.socketType,
+    this.socketTypeName,
+    this.itemId,
+    this.itemName,
+    this.displayString,
+  });
+
+  factory ForeverItemSocket.fromJson(Map<String, dynamic> j) =>
+      ForeverItemSocket(
+        socketType: j['socket_type']?['type'] as String?,
+        socketTypeName: j['socket_type']?['name'] as String?,
+        itemId: (j['item']?['id'] as num?)?.toInt(),
+        itemName: j['item']?['name'] as String?,
+        displayString: j['display_string'] as String?,
+      );
+
+  @override
+  String toString() => 'ForeverItemSocket{type: $socketType, itemId: $itemId}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverItemSocket &&
+          runtimeType == other.runtimeType &&
+          socketType == other.socketType &&
+          itemId == other.itemId;
+
+  @override
+  int get hashCode => Object.hash(socketType, itemId);
+}
+
+/// A single stat line on an equipped item.
+@immutable
+class ForeverItemStat {
+  final String? type;
+  final String? name;
+  final int? value;
+  final String? displayString;
+  final bool? isNegated;
+  final bool? isEquipBonus;
+
+  const ForeverItemStat({
+    this.type,
+    this.name,
+    this.value,
+    this.displayString,
+    this.isNegated,
+    this.isEquipBonus,
+  });
+
+  factory ForeverItemStat.fromJson(Map<String, dynamic> j) => ForeverItemStat(
+    type: j['type']?['type'] as String?,
+    name: j['type']?['name'] as String?,
+    value: (j['value'] as num?)?.toInt(),
+    displayString: j['display']?['display_string'] as String?,
+    isNegated: j['is_negated'] as bool?,
+    isEquipBonus: j['is_equip_bonus'] as bool?,
+  );
+
+  @override
+  String toString() => 'ForeverItemStat{type: $type, value: $value}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverItemStat &&
+          runtimeType == other.runtimeType &&
+          type == other.type &&
+          value == other.value;
+
+  @override
+  int get hashCode => Object.hash(type, value);
 }
 
 // ---------------------------------------------------------------------------
@@ -400,7 +791,8 @@ class ForeverStatistic {
 // ForeverCharacterEncountersResponse
 // ---------------------------------------------------------------------------
 
-/// Response for `getForeverCharacterDungeonEncounters`.
+/// Response for `getForeverCharacterDungeonEncounters` and
+/// `getForeverCharacterRaidEncounters`.
 @immutable
 class ForeverCharacterEncountersResponse {
   final List<ForeverEncounterMode> expansions;
@@ -566,10 +958,22 @@ class ForeverEncounterEntry {
 class ForeverCharacterPvpSummaryResponse {
   final int? honorLevel;
   final int? honorableKills;
+  final int? dishonorableKills;
+  final int? pvpRank;
+  final int? weeklyHonor;
+  final int? standing;
+  final List<ForeverPvpMapStatistic>? pvpMapStatistics;
+  final List<ForeverPvpBracketRef>? brackets;
 
   const ForeverCharacterPvpSummaryResponse({
     this.honorLevel,
     this.honorableKills,
+    this.dishonorableKills,
+    this.pvpRank,
+    this.weeklyHonor,
+    this.standing,
+    this.pvpMapStatistics,
+    this.brackets,
   });
 
   factory ForeverCharacterPvpSummaryResponse.fromRawJson(String str) =>
@@ -579,6 +983,23 @@ class ForeverCharacterPvpSummaryResponse {
       ForeverCharacterPvpSummaryResponse(
         honorLevel: (j['honor_level'] as num?)?.toInt(),
         honorableKills: (j['honorable_kills'] as num?)?.toInt(),
+        dishonorableKills: (j['dishonorable_kills'] as num?)?.toInt(),
+        pvpRank:
+            (j['pvp_rank'] as num?)?.toInt() ?? (j['rank'] as num?)?.toInt(),
+        weeklyHonor: (j['weekly_honor'] as num?)?.toInt(),
+        standing: (j['standing'] as num?)?.toInt(),
+        pvpMapStatistics: (j['pvp_map_statistics'] as List<dynamic>?)
+            ?.map(
+              (dynamic e) =>
+                  ForeverPvpMapStatistic.fromJson(e as Map<String, dynamic>),
+            )
+            .toList(),
+        brackets: (j['brackets'] as List<dynamic>?)
+            ?.map(
+              (dynamic e) =>
+                  ForeverPvpBracketRef.fromJson(e as Map<String, dynamic>),
+            )
+            .toList(),
       );
 
   @override
@@ -595,6 +1016,203 @@ class ForeverCharacterPvpSummaryResponse {
 
   @override
   int get hashCode => Object.hash(honorLevel, honorableKills);
+}
+
+/// Per-battleground map statistics inside [ForeverCharacterPvpSummaryResponse].
+@immutable
+class ForeverPvpMapStatistic {
+  final int? worldMapId;
+  final String? worldMapName;
+  final int? matchesPlayed;
+  final int? matchesWon;
+  final int? matchesLost;
+
+  const ForeverPvpMapStatistic({
+    this.worldMapId,
+    this.worldMapName,
+    this.matchesPlayed,
+    this.matchesWon,
+    this.matchesLost,
+  });
+
+  factory ForeverPvpMapStatistic.fromJson(Map<String, dynamic> j) {
+    final Map<String, dynamic>? matchStats =
+        j['match_statistics'] as Map<String, dynamic>?;
+    return ForeverPvpMapStatistic(
+      worldMapId: (j['world_map']?['id'] as num?)?.toInt(),
+      worldMapName: j['world_map']?['name'] as String?,
+      matchesPlayed:
+          (matchStats?['played'] as num?)?.toInt() ??
+          (j['played'] as num?)?.toInt() ??
+          (j['matches_played'] as num?)?.toInt(),
+      matchesWon:
+          (matchStats?['won'] as num?)?.toInt() ??
+          (j['won'] as num?)?.toInt() ??
+          (j['matches_won'] as num?)?.toInt(),
+      matchesLost:
+          (matchStats?['lost'] as num?)?.toInt() ??
+          (j['lost'] as num?)?.toInt() ??
+          (j['matches_lost'] as num?)?.toInt(),
+    );
+  }
+
+  @override
+  String toString() =>
+      'ForeverPvpMapStatistic{map: $worldMapName, won: $matchesWon/$matchesPlayed}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverPvpMapStatistic &&
+          runtimeType == other.runtimeType &&
+          worldMapId == other.worldMapId;
+
+  @override
+  int get hashCode => worldMapId.hashCode;
+}
+
+/// Reference to a PvP bracket endpoint inside [ForeverCharacterPvpSummaryResponse].
+@immutable
+class ForeverPvpBracketRef {
+  final String href;
+
+  /// Bracket identifier (e.g. `2v2`, `3v3`, `rbg`), parsed from [href] when
+  /// not explicitly provided in JSON.
+  final String? bracketId;
+
+  const ForeverPvpBracketRef({required this.href, this.bracketId});
+
+  factory ForeverPvpBracketRef.fromJson(Map<String, dynamic> j) {
+    final String href = j['href'] as String? ?? '';
+    String? bracketId = j['id']?.toString() ?? j['type'] as String?;
+    if (bracketId == null && href.isNotEmpty) {
+      final Uri? uri = Uri.tryParse(href);
+      final List<String> segments = uri?.pathSegments ?? const <String>[];
+      final int idx = segments.indexOf('pvp-bracket');
+      if (idx != -1 && idx + 1 < segments.length) {
+        bracketId = segments[idx + 1];
+      }
+    }
+    return ForeverPvpBracketRef(href: href, bracketId: bracketId);
+  }
+
+  @override
+  String toString() =>
+      'ForeverPvpBracketRef{bracketId: $bracketId, href: $href}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverPvpBracketRef &&
+          runtimeType == other.runtimeType &&
+          href == other.href;
+
+  @override
+  int get hashCode => href.hashCode;
+}
+
+// ---------------------------------------------------------------------------
+// ForeverCharacterPvpBracketResponse
+// ---------------------------------------------------------------------------
+
+/// Response for `getForeverCharacterPvpBracketStatistics`.
+@immutable
+class ForeverCharacterPvpBracketResponse {
+  final String? characterSlug;
+  final int? bracketId;
+  final String? bracketType;
+  final String? factionType;
+  final int? rating;
+  final int? seasonId;
+  final int? tierId;
+  final ForeverPvpMatchStatistics? seasonMatchStatistics;
+  final ForeverPvpMatchStatistics? weeklyMatchStatistics;
+
+  const ForeverCharacterPvpBracketResponse({
+    this.characterSlug,
+    this.bracketId,
+    this.bracketType,
+    this.factionType,
+    this.rating,
+    this.seasonId,
+    this.tierId,
+    this.seasonMatchStatistics,
+    this.weeklyMatchStatistics,
+  });
+
+  factory ForeverCharacterPvpBracketResponse.fromRawJson(String str) =>
+      ForeverCharacterPvpBracketResponse.fromJson(json.decode(str));
+
+  factory ForeverCharacterPvpBracketResponse.fromJson(
+    Map<String, dynamic> j,
+  ) => ForeverCharacterPvpBracketResponse(
+    characterSlug: j['character']?['slug'] as String?,
+    bracketId: (j['bracket']?['id'] as num?)?.toInt(),
+    bracketType: j['bracket']?['type'] as String?,
+    factionType: j['faction']?['type'] as String?,
+    rating: (j['rating'] as num?)?.toInt(),
+    seasonId: (j['season']?['id'] as num?)?.toInt(),
+    tierId: (j['tier']?['id'] as num?)?.toInt(),
+    seasonMatchStatistics: j['season_match_statistics'] is Map<String, dynamic>
+        ? ForeverPvpMatchStatistics.fromJson(
+            j['season_match_statistics'] as Map<String, dynamic>,
+          )
+        : null,
+    weeklyMatchStatistics: j['weekly_match_statistics'] is Map<String, dynamic>
+        ? ForeverPvpMatchStatistics.fromJson(
+            j['weekly_match_statistics'] as Map<String, dynamic>,
+          )
+        : null,
+  );
+
+  @override
+  String toString() =>
+      'ForeverCharacterPvpBracketResponse{bracket: $bracketType, rating: $rating}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverCharacterPvpBracketResponse &&
+          runtimeType == other.runtimeType &&
+          characterSlug == other.characterSlug &&
+          bracketType == other.bracketType &&
+          rating == other.rating;
+
+  @override
+  int get hashCode => Object.hash(characterSlug, bracketType, rating);
+}
+
+/// Match win/loss/played counts for a PvP bracket period.
+@immutable
+class ForeverPvpMatchStatistics {
+  final int? played;
+  final int? won;
+  final int? lost;
+
+  const ForeverPvpMatchStatistics({this.played, this.won, this.lost});
+
+  factory ForeverPvpMatchStatistics.fromJson(Map<String, dynamic> j) =>
+      ForeverPvpMatchStatistics(
+        played: (j['played'] as num?)?.toInt(),
+        won: (j['won'] as num?)?.toInt(),
+        lost: (j['lost'] as num?)?.toInt(),
+      );
+
+  @override
+  String toString() =>
+      'ForeverPvpMatchStatistics{played: $played, won: $won, lost: $lost}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverPvpMatchStatistics &&
+          runtimeType == other.runtimeType &&
+          played == other.played &&
+          won == other.won &&
+          lost == other.lost;
+
+  @override
+  int get hashCode => Object.hash(played, won, lost);
 }
 
 // ---------------------------------------------------------------------------
@@ -709,20 +1327,46 @@ class ForeverCharacterReputationsResponse {
 class ForeverReputationEntry {
   final int factionId;
   final String? factionName;
+
+  /// Current progress value within the standing tier (backward-compatible alias
+  /// for `standingDetails?.value ?? 0`).
   final int standing;
+
+  /// Full standing breakdown (`raw`, `value`, `max`, `tier`, `name`).
+  final ForeverReputationStanding? standingDetails;
+
+  /// Raw cumulative reputation points across all tiers.
+  int? get standingRaw => standingDetails?.raw;
+
+  /// Maximum progress points for the current standing tier.
+  int? get standingMax => standingDetails?.max;
+
+  /// Numeric standing tier index (e.g. `4` = Neutral, `7` = Exalted).
+  int? get standingTier => standingDetails?.tier;
+
+  /// Localized standing tier name (e.g. `Exalted`, `Revered`).
+  String? get standingName => standingDetails?.name;
 
   const ForeverReputationEntry({
     required this.factionId,
     this.factionName,
     required this.standing,
+    this.standingDetails,
   });
 
-  factory ForeverReputationEntry.fromJson(Map<String, dynamic> j) =>
-      ForeverReputationEntry(
-        factionId: (j['faction']?['id'] as num?)?.toInt() ?? 0,
-        factionName: j['faction']?['name'] as String?,
-        standing: (j['standing']?['value'] as num?)?.toInt() ?? 0,
-      );
+  factory ForeverReputationEntry.fromJson(Map<String, dynamic> j) {
+    final Map<String, dynamic>? standingJson =
+        j['standing'] as Map<String, dynamic>?;
+    final ForeverReputationStanding? details = standingJson != null
+        ? ForeverReputationStanding.fromJson(standingJson)
+        : null;
+    return ForeverReputationEntry(
+      factionId: (j['faction']?['id'] as num?)?.toInt() ?? 0,
+      factionName: j['faction']?['name'] as String?,
+      standing: details?.value ?? 0,
+      standingDetails: details,
+    );
+  }
 
   @override
   String toString() =>
@@ -737,6 +1381,51 @@ class ForeverReputationEntry {
 
   @override
   int get hashCode => factionId.hashCode;
+}
+
+/// Detailed reputation standing breakdown for rendering progress bars.
+@immutable
+class ForeverReputationStanding {
+  final int? raw;
+  final int? value;
+  final int? max;
+  final int? tier;
+  final String? name;
+
+  const ForeverReputationStanding({
+    this.raw,
+    this.value,
+    this.max,
+    this.tier,
+    this.name,
+  });
+
+  factory ForeverReputationStanding.fromJson(Map<String, dynamic> j) =>
+      ForeverReputationStanding(
+        raw: (j['raw'] as num?)?.toInt(),
+        value: (j['value'] as num?)?.toInt(),
+        max: (j['max'] as num?)?.toInt(),
+        tier: (j['tier'] as num?)?.toInt(),
+        name: j['name'] as String?,
+      );
+
+  @override
+  String toString() =>
+      'ForeverReputationStanding{name: $name, value: $value/$max, tier: $tier}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverReputationStanding &&
+          runtimeType == other.runtimeType &&
+          raw == other.raw &&
+          value == other.value &&
+          max == other.max &&
+          tier == other.tier &&
+          name == other.name;
+
+  @override
+  int get hashCode => Object.hash(raw, value, max, tier, name);
 }
 
 // ---------------------------------------------------------------------------
@@ -798,23 +1487,53 @@ class ForeverProfessionEntry {
   final int skillPoints;
   final int maxSkillPoints;
 
+  /// ID of the highest (last) skill tier, if returned.
+  final int? tierId;
+
+  /// Localized name of the highest (last) skill tier (e.g. `Artisan Alchemy`).
+  final String? tierName;
+
+  /// Known recipes for the highest (last) skill tier, if returned.
+  final List<ForeverRecipeRef>? knownRecipes;
+
+  /// All skill tiers returned for this profession, if present.
+  final List<ForeverProfessionTier>? tiers;
+
   const ForeverProfessionEntry({
     required this.professionId,
     this.professionName,
     required this.skillPoints,
     required this.maxSkillPoints,
+    this.tierId,
+    this.tierName,
+    this.knownRecipes,
+    this.tiers,
   });
 
   factory ForeverProfessionEntry.fromJson(Map<String, dynamic> j) {
     final Map<String, dynamic>? profJson =
         j['profession'] as Map<String, dynamic>?;
-    final Map<String, dynamic>? tierJson =
-        (j['tiers'] as List<dynamic>?)?.lastOrNull as Map<String, dynamic>?;
+    final List<ForeverProfessionTier>? parsedTiers =
+        (j['tiers'] as List<dynamic>?)
+            ?.map(
+              (dynamic e) =>
+                  ForeverProfessionTier.fromJson(e as Map<String, dynamic>),
+            )
+            .toList();
+    final ForeverProfessionTier? lastTier = parsedTiers?.lastOrNull;
     return ForeverProfessionEntry(
       professionId: (profJson?['id'] as num?)?.toInt() ?? 0,
       professionName: profJson?['name'] as String?,
-      skillPoints: (tierJson?['skill_points'] as num?)?.toInt() ?? 0,
-      maxSkillPoints: (tierJson?['max_skill_points'] as num?)?.toInt() ?? 0,
+      skillPoints:
+          lastTier?.skillPoints ?? (j['skill_points'] as num?)?.toInt() ?? 0,
+      maxSkillPoints:
+          lastTier?.maxSkillPoints ??
+          (j['max_skill_points'] as num?)?.toInt() ??
+          0,
+      tierId: lastTier?.tierId,
+      tierName: lastTier?.tierName,
+      knownRecipes: lastTier?.knownRecipes,
+      tiers: parsedTiers,
     );
   }
 
@@ -833,6 +1552,81 @@ class ForeverProfessionEntry {
   int get hashCode => professionId.hashCode;
 }
 
+/// A single skill tier within a [ForeverProfessionEntry].
+@immutable
+class ForeverProfessionTier {
+  final int? tierId;
+  final String? tierName;
+  final int skillPoints;
+  final int maxSkillPoints;
+  final List<ForeverRecipeRef>? knownRecipes;
+
+  const ForeverProfessionTier({
+    this.tierId,
+    this.tierName,
+    required this.skillPoints,
+    required this.maxSkillPoints,
+    this.knownRecipes,
+  });
+
+  factory ForeverProfessionTier.fromJson(Map<String, dynamic> j) =>
+      ForeverProfessionTier(
+        tierId: (j['tier']?['id'] as num?)?.toInt(),
+        tierName: j['tier']?['name'] as String?,
+        skillPoints: (j['skill_points'] as num?)?.toInt() ?? 0,
+        maxSkillPoints: (j['max_skill_points'] as num?)?.toInt() ?? 0,
+        knownRecipes: (j['known_recipes'] as List<dynamic>?)
+            ?.map(
+              (dynamic e) =>
+                  ForeverRecipeRef.fromJson(e as Map<String, dynamic>),
+            )
+            .toList(),
+      );
+
+  @override
+  String toString() =>
+      'ForeverProfessionTier{tier: $tierName, skill: $skillPoints/$maxSkillPoints}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverProfessionTier &&
+          runtimeType == other.runtimeType &&
+          tierId == other.tierId &&
+          skillPoints == other.skillPoints &&
+          maxSkillPoints == other.maxSkillPoints;
+
+  @override
+  int get hashCode => Object.hash(tierId, skillPoints, maxSkillPoints);
+}
+
+/// A known recipe reference inside a [ForeverProfessionTier].
+@immutable
+class ForeverRecipeRef {
+  final int id;
+  final String? name;
+
+  const ForeverRecipeRef({required this.id, this.name});
+
+  factory ForeverRecipeRef.fromJson(Map<String, dynamic> j) => ForeverRecipeRef(
+    id: (j['id'] as num?)?.toInt() ?? 0,
+    name: j['name'] as String?,
+  );
+
+  @override
+  String toString() => 'ForeverRecipeRef{id: $id, name: $name}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverRecipeRef &&
+          runtimeType == other.runtimeType &&
+          id == other.id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
 // ---------------------------------------------------------------------------
 // ForeverCharacterSpecializationsResponse
 // ---------------------------------------------------------------------------
@@ -844,10 +1638,15 @@ class ForeverCharacterSpecializationsResponse {
   final String? activeSpecName;
   final List<ForeverSpecEntry> specializations;
 
+  /// Classic/Forever talent tree groups (e.g. dual-spec groups with
+  /// `is_active`, per-tree `spent_points`, and selected `talents`).
+  final List<ForeverSpecGroup>? specializationGroups;
+
   const ForeverCharacterSpecializationsResponse({
     this.activeSpecId,
     this.activeSpecName,
     required this.specializations,
+    this.specializationGroups,
   });
 
   factory ForeverCharacterSpecializationsResponse.fromRawJson(String str) =>
@@ -861,6 +1660,11 @@ class ForeverCharacterSpecializationsResponse {
     specializations: (j['specializations'] as List<dynamic>? ?? <dynamic>[])
         .map(
           (dynamic e) => ForeverSpecEntry.fromJson(e as Map<String, dynamic>),
+        )
+        .toList(),
+    specializationGroups: (j['specialization_groups'] as List<dynamic>?)
+        ?.map(
+          (dynamic e) => ForeverSpecGroup.fromJson(e as Map<String, dynamic>),
         )
         .toList(),
   );
@@ -880,31 +1684,140 @@ class ForeverCharacterSpecializationsResponse {
   int get hashCode => activeSpecId.hashCode;
 }
 
-/// A single specialization entry.
+/// A specialization / dual-spec group containing talent trees.
+@immutable
+class ForeverSpecGroup {
+  final bool isActive;
+  final List<ForeverSpecEntry> specializations;
+
+  const ForeverSpecGroup({
+    required this.isActive,
+    required this.specializations,
+  });
+
+  factory ForeverSpecGroup.fromJson(Map<String, dynamic> j) => ForeverSpecGroup(
+    isActive: j['is_active'] as bool? ?? false,
+    specializations: (j['specializations'] as List<dynamic>? ?? <dynamic>[])
+        .map(
+          (dynamic e) => ForeverSpecEntry.fromJson(e as Map<String, dynamic>),
+        )
+        .toList(),
+  );
+
+  @override
+  String toString() =>
+      'ForeverSpecGroup{isActive: $isActive, trees: ${specializations.length}}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverSpecGroup &&
+          runtimeType == other.runtimeType &&
+          isActive == other.isActive &&
+          specializations.length == other.specializations.length;
+
+  @override
+  int get hashCode => Object.hash(isActive, specializations.length);
+}
+
+/// A single specialization / talent tree entry.
 @immutable
 class ForeverSpecEntry {
   final int specId;
   final String? specName;
 
-  const ForeverSpecEntry({required this.specId, this.specName});
+  /// Number of talent points spent in this tree (for example `31` in a `31/20/0` build).
+  final int? spentPoints;
+
+  /// Selected talents in this specialization or talent tree.
+  final List<ForeverTalentEntry>? talents;
+
+  const ForeverSpecEntry({
+    required this.specId,
+    this.specName,
+    this.spentPoints,
+    this.talents,
+  });
 
   factory ForeverSpecEntry.fromJson(Map<String, dynamic> j) => ForeverSpecEntry(
     specId: (j['specialization']?['id'] as num?)?.toInt() ?? 0,
-    specName: j['specialization']?['name'] as String?,
+    specName:
+        j['specialization']?['name'] as String? ??
+        j['specialization_name'] as String?,
+    spentPoints: (j['spent_points'] as num?)?.toInt(),
+    talents: (j['talents'] as List<dynamic>?)
+        ?.map(
+          (dynamic e) => ForeverTalentEntry.fromJson(e as Map<String, dynamic>),
+        )
+        .toList(),
   );
 
   @override
-  String toString() => 'ForeverSpecEntry{specId: $specId, specName: $specName}';
+  String toString() =>
+      'ForeverSpecEntry{specId: $specId, specName: $specName, spentPoints: $spentPoints}';
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ForeverSpecEntry &&
           runtimeType == other.runtimeType &&
-          specId == other.specId;
+          specId == other.specId &&
+          specName == other.specName &&
+          spentPoints == other.spentPoints;
 
   @override
-  int get hashCode => specId.hashCode;
+  int get hashCode => Object.hash(specId, specName, spentPoints);
+}
+
+/// A single selected talent within a [ForeverSpecEntry].
+@immutable
+class ForeverTalentEntry {
+  final int? talentId;
+  final String? talentName;
+  final int? spellId;
+  final String? description;
+  final int? rank;
+  final int? tierIndex;
+  final int? columnIndex;
+
+  const ForeverTalentEntry({
+    this.talentId,
+    this.talentName,
+    this.spellId,
+    this.description,
+    this.rank,
+    this.tierIndex,
+    this.columnIndex,
+  });
+
+  factory ForeverTalentEntry.fromJson(Map<String, dynamic> j) =>
+      ForeverTalentEntry(
+        talentId: (j['talent']?['id'] as num?)?.toInt(),
+        talentName:
+            j['talent']?['name'] as String? ??
+            j['spell_tooltip']?['spell']?['name'] as String?,
+        spellId: (j['spell_tooltip']?['spell']?['id'] as num?)?.toInt(),
+        description: j['spell_tooltip']?['description'] as String?,
+        rank:
+            (j['talent_rank'] as num?)?.toInt() ?? (j['rank'] as num?)?.toInt(),
+        tierIndex: (j['tier_index'] as num?)?.toInt(),
+        columnIndex: (j['column_index'] as num?)?.toInt(),
+      );
+
+  @override
+  String toString() =>
+      'ForeverTalentEntry{id: $talentId, name: $talentName, rank: $rank}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverTalentEntry &&
+          runtimeType == other.runtimeType &&
+          talentId == other.talentId &&
+          rank == other.rank;
+
+  @override
+  int get hashCode => Object.hash(talentId, rank);
 }
 
 // ---------------------------------------------------------------------------
@@ -1064,4 +1977,268 @@ class ForeverCollectionEntry {
 
   @override
   int get hashCode => id.hashCode;
+}
+
+// ---------------------------------------------------------------------------
+// ForeverCharacterCombatStatisticsResponse
+// ---------------------------------------------------------------------------
+
+/// Response for `getForeverCharacterCombatStatistics`
+/// (`GET /profile/wow/character/{slug}/statistics`).
+///
+/// Contains character sheet attributes and combat stats (health, power,
+/// primary attributes, crit/hit/haste, spell power, attack power, armor,
+/// dodge/parry/block). All fields are nullable for EU propagation resilience.
+@immutable
+class ForeverCharacterCombatStatisticsResponse {
+  final String? characterSlug;
+  final int? health;
+  final int? power;
+  final int? powerTypeId;
+  final String? powerTypeName;
+
+  final ForeverStatValue? strength;
+  final ForeverStatValue? agility;
+  final ForeverStatValue? intellect;
+  final ForeverStatValue? stamina;
+  final ForeverStatValue? spirit;
+
+  final ForeverRatingStat? meleeCrit;
+  final ForeverRatingStat? meleeHaste;
+  final ForeverRatingStat? meleeHit;
+  final ForeverRatingStat? rangedCrit;
+  final ForeverRatingStat? rangedHaste;
+  final ForeverRatingStat? rangedHit;
+  final ForeverRatingStat? spellCrit;
+  final ForeverRatingStat? spellHaste;
+  final ForeverRatingStat? spellHit;
+
+  final int? spellPower;
+  final int? spellPenetration;
+  final int? attackPower;
+  final int? rangedAttackPower;
+
+  final double? mainHandDamageMin;
+  final double? mainHandDamageMax;
+  final double? mainHandSpeed;
+  final double? mainHandDps;
+  final double? offHandDamageMin;
+  final double? offHandDamageMax;
+  final double? offHandSpeed;
+  final double? offHandDps;
+
+  final double? manaRegen;
+  final double? manaRegenCombat;
+
+  final ForeverStatValue? armor;
+  final ForeverStatValue? defense;
+  final ForeverRatingStat? dodge;
+  final ForeverRatingStat? parry;
+  final ForeverRatingStat? block;
+  final int? blockValue;
+
+  final ForeverRatingStat? mastery;
+  final double? versatility;
+  final double? versatilityDamageDoneBonus;
+  final double? versatilityHealingDoneBonus;
+  final double? versatilityDamageTakenBonus;
+
+  const ForeverCharacterCombatStatisticsResponse({
+    this.characterSlug,
+    this.health,
+    this.power,
+    this.powerTypeId,
+    this.powerTypeName,
+    this.strength,
+    this.agility,
+    this.intellect,
+    this.stamina,
+    this.spirit,
+    this.meleeCrit,
+    this.meleeHaste,
+    this.meleeHit,
+    this.rangedCrit,
+    this.rangedHaste,
+    this.rangedHit,
+    this.spellCrit,
+    this.spellHaste,
+    this.spellHit,
+    this.spellPower,
+    this.spellPenetration,
+    this.attackPower,
+    this.rangedAttackPower,
+    this.mainHandDamageMin,
+    this.mainHandDamageMax,
+    this.mainHandSpeed,
+    this.mainHandDps,
+    this.offHandDamageMin,
+    this.offHandDamageMax,
+    this.offHandSpeed,
+    this.offHandDps,
+    this.manaRegen,
+    this.manaRegenCombat,
+    this.armor,
+    this.defense,
+    this.dodge,
+    this.parry,
+    this.block,
+    this.blockValue,
+    this.mastery,
+    this.versatility,
+    this.versatilityDamageDoneBonus,
+    this.versatilityHealingDoneBonus,
+    this.versatilityDamageTakenBonus,
+  });
+
+  factory ForeverCharacterCombatStatisticsResponse.fromRawJson(String str) =>
+      ForeverCharacterCombatStatisticsResponse.fromJson(json.decode(str));
+
+  factory ForeverCharacterCombatStatisticsResponse.fromJson(
+    Map<String, dynamic> j,
+  ) => ForeverCharacterCombatStatisticsResponse(
+    characterSlug: j['character']?['slug'] as String?,
+    health: (j['health'] as num?)?.toInt(),
+    power: (j['power'] as num?)?.toInt(),
+    powerTypeId: (j['power_type']?['id'] as num?)?.toInt(),
+    powerTypeName: j['power_type']?['name'] as String?,
+    strength: ForeverStatValue.tryParse(j['strength']),
+    agility: ForeverStatValue.tryParse(j['agility']),
+    intellect: ForeverStatValue.tryParse(j['intellect']),
+    stamina: ForeverStatValue.tryParse(j['stamina']),
+    spirit: ForeverStatValue.tryParse(j['spirit']),
+    meleeCrit: ForeverRatingStat.tryParse(j['melee_crit']),
+    meleeHaste: ForeverRatingStat.tryParse(j['melee_haste']),
+    meleeHit: ForeverRatingStat.tryParse(j['melee_hit']),
+    rangedCrit: ForeverRatingStat.tryParse(j['ranged_crit']),
+    rangedHaste: ForeverRatingStat.tryParse(j['ranged_haste']),
+    rangedHit: ForeverRatingStat.tryParse(j['ranged_hit']),
+    spellCrit: ForeverRatingStat.tryParse(j['spell_crit']),
+    spellHaste: ForeverRatingStat.tryParse(j['spell_haste']),
+    spellHit: ForeverRatingStat.tryParse(j['spell_hit']),
+    spellPower: (j['spell_power'] as num?)?.toInt(),
+    spellPenetration: (j['spell_penetration'] as num?)?.toInt(),
+    attackPower: (j['attack_power'] as num?)?.toInt(),
+    rangedAttackPower: (j['ranged_attack_power'] as num?)?.toInt(),
+    mainHandDamageMin: (j['main_hand_damage_min'] as num?)?.toDouble(),
+    mainHandDamageMax: (j['main_hand_damage_max'] as num?)?.toDouble(),
+    mainHandSpeed: (j['main_hand_speed'] as num?)?.toDouble(),
+    mainHandDps: (j['main_hand_dps'] as num?)?.toDouble(),
+    offHandDamageMin: (j['off_hand_damage_min'] as num?)?.toDouble(),
+    offHandDamageMax: (j['off_hand_damage_max'] as num?)?.toDouble(),
+    offHandSpeed: (j['off_hand_speed'] as num?)?.toDouble(),
+    offHandDps: (j['off_hand_dps'] as num?)?.toDouble(),
+    manaRegen: (j['mana_regen'] as num?)?.toDouble(),
+    manaRegenCombat: (j['mana_regen_combat'] as num?)?.toDouble(),
+    armor: ForeverStatValue.tryParse(j['armor']),
+    defense: ForeverStatValue.tryParse(j['defense']),
+    dodge: ForeverRatingStat.tryParse(j['dodge']),
+    parry: ForeverRatingStat.tryParse(j['parry']),
+    block: ForeverRatingStat.tryParse(j['block']),
+    blockValue: (j['block_value'] as num?)?.toInt(),
+    mastery: ForeverRatingStat.tryParse(j['mastery']),
+    versatility: (j['versatility'] as num?)?.toDouble(),
+    versatilityDamageDoneBonus: (j['versatility_damage_done_bonus'] as num?)
+        ?.toDouble(),
+    versatilityHealingDoneBonus: (j['versatility_healing_done_bonus'] as num?)
+        ?.toDouble(),
+    versatilityDamageTakenBonus: (j['versatility_damage_taken_bonus'] as num?)
+        ?.toDouble(),
+  );
+
+  @override
+  String toString() =>
+      'ForeverCharacterCombatStatisticsResponse{health: $health, power: $power, powerType: $powerTypeName}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverCharacterCombatStatisticsResponse &&
+          runtimeType == other.runtimeType &&
+          characterSlug == other.characterSlug &&
+          health == other.health &&
+          power == other.power;
+
+  @override
+  int get hashCode => Object.hash(characterSlug, health, power);
+}
+
+/// Base and effective value for a primary or defensive character attribute.
+@immutable
+class ForeverStatValue {
+  final int? base;
+  final int? effective;
+
+  const ForeverStatValue({this.base, this.effective});
+
+  /// Parses either a `{ "base": ..., "effective": ... }` object or a plain
+  /// number into a [ForeverStatValue]. Returns `null` when [raw] is `null`.
+  static ForeverStatValue? tryParse(Object? raw) {
+    if (raw is Map<String, dynamic>) {
+      return ForeverStatValue(
+        base: (raw['base'] as num?)?.toInt(),
+        effective: (raw['effective'] as num?)?.toInt(),
+      );
+    }
+    if (raw is num) {
+      final int v = raw.toInt();
+      return ForeverStatValue(base: v, effective: v);
+    }
+    return null;
+  }
+
+  @override
+  String toString() => 'ForeverStatValue{base: $base, effective: $effective}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverStatValue &&
+          runtimeType == other.runtimeType &&
+          base == other.base &&
+          effective == other.effective;
+
+  @override
+  int get hashCode => Object.hash(base, effective);
+}
+
+/// Rating, rating bonus, and percentage value for a combat statistic
+/// (e.g. crit, haste, hit, dodge, parry, block).
+@immutable
+class ForeverRatingStat {
+  final int? rating;
+  final double? ratingBonus;
+  final double? value;
+
+  const ForeverRatingStat({this.rating, this.ratingBonus, this.value});
+
+  /// Parses either a `{ "rating": ..., "rating_bonus": ..., "value": ... }`
+  /// object or a plain number into a [ForeverRatingStat].
+  static ForeverRatingStat? tryParse(Object? raw) {
+    if (raw is Map<String, dynamic>) {
+      return ForeverRatingStat(
+        rating: (raw['rating'] as num?)?.toInt(),
+        ratingBonus: (raw['rating_bonus'] as num?)?.toDouble(),
+        value: (raw['value'] as num?)?.toDouble(),
+      );
+    }
+    if (raw is num) {
+      return ForeverRatingStat(value: raw.toDouble());
+    }
+    return null;
+  }
+
+  @override
+  String toString() => 'ForeverRatingStat{rating: $rating, value: $value}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverRatingStat &&
+          runtimeType == other.runtimeType &&
+          rating == other.rating &&
+          ratingBonus == other.ratingBonus &&
+          value == other.value;
+
+  @override
+  int get hashCode => Object.hash(rating, ratingBonus, value);
 }
