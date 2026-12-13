@@ -184,6 +184,48 @@ void main() {
       expect(res.statistics.first.name, 'Deaths');
     });
 
+    test(
+      'getForeverCharacterStatistics - 200 OK with nested categories payload',
+      () async {
+        final ForeverCharacterClient client = makeClient((
+          http.Request req,
+        ) async {
+          expect(
+            req.url.path,
+            '/profile/wow/character/ada-brightwood/achievements/statistics',
+          );
+          expect(req.url.queryParameters['namespace'], 'profile-forever-eu');
+          return http.Response(
+            '{"character":{"name":"Ada","id":14072460,"surname":"Brightwood","slug":"ada-brightwood"},'
+            '"categories":['
+            '{"id":14807,"name":"Dungeons & Raids",'
+            '"sub_categories":[{"id":14821,"name":"Boss Kills","statistics":['
+            '{"id":1098,"name":"Onyxia kills (Onyxia\'s Lair)","last_updated_timestamp":1796931446000,"quantity":1.0}'
+            ']}],'
+            '"statistics":[{"id":932,"name":"Total 5-player dungeons entered","last_updated_timestamp":1797165057000,"quantity":105.0}]},'
+            '{"id":134,"name":"Travel","statistics":['
+            '{"id":1339,"name":"Mage portal taken most","last_updated_timestamp":1797167073000,"description":"Portal to Orgrimmar","quantity":113.0}'
+            ']}]}',
+            200,
+          );
+        });
+        final ForeverCharacterStatisticsResponse res = await client
+            .getForeverCharacterStatistics(
+              accessToken: accessToken,
+              region: region,
+              locale: locale,
+              slug: slug,
+            );
+        expect(res.characterSlug, 'ada-brightwood');
+        expect(res.characterId, 14072460);
+        expect(res.categories.length, 2);
+        expect(res.statistics.length, 3);
+        expect(res.findCategoryById(14821)?.name, 'Boss Kills');
+        expect(res.findStatisticById(1098)?.quantityInt, 1);
+        expect(res.findStatisticById(1339)?.description, 'Portal to Orgrimmar');
+      },
+    );
+
     test('getForeverCharacterDungeonEncounters - 200 OK', () async {
       final ForeverCharacterClient client = makeClient((
         http.Request req,

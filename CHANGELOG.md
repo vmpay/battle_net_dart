@@ -1,3 +1,10 @@
+## 0.4.8
+
+- Fixed WoW: Forever `/achievements/statistics` (`profile-forever-{region}`) parsing in `ForeverCharacterStatisticsResponse` and `ForeverStatistic` (backward-compatible):
+  - Added immutable `ForeverStatisticCategory` with recursive `subCategories` (`sub_categories`), `statistics`, `allStatistics`, and `findCategoryById`.
+  - Expanded `ForeverStatistic` with `quantityValue` (`double?`), `quantityInt` (`int?`), and `description` (`String?`).
+  - Updated `ForeverCharacterStatisticsResponse` with `categories`, `characterSlug`, `characterId`, `findCategoryById`, `findStatisticById`, and automatic flattening of nested category statistics into `statistics` alongside any legacy top-level `statistics`.
+
 ## 0.4.7
 
 - Security & reliability improvements:
