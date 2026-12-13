@@ -82,7 +82,214 @@ void main() {
       checkValue(
         () => ForeverStatistic.fromJson(const <String, dynamic>{'id': 1}),
       );
+      checkValue(
+        () => ForeverStatisticCategory.fromJson(const <String, dynamic>{
+          'id': 14807,
+          'name': 'Dungeons & Raids',
+        }),
+      );
     });
+
+    test(
+      'ForeverCharacterStatisticsResponse nested categories, sub_categories, and helpers',
+      () {
+        const String raw =
+            '{"character":{"name":"Trundle","id":14072460,"surname":"Blast","slug":"trundle-blast"},'
+            '"categories":['
+            '{"id":14807,"name":"Dungeons & Raids",'
+            '"sub_categories":[{"id":14821,"name":"Boss Kills","statistics":['
+            '{"id":1095,"name":"Emperor Dagran Thaurissan kills (Blackrock Depths)","last_updated_timestamp":1797161216000,"quantity":4.0},'
+            '{"id":1098,"name":"Onyxia kills (Onyxia\'s Lair)","last_updated_timestamp":1796931446000,"quantity":1.0}'
+            ']}],'
+            '"statistics":[{"id":932,"name":"Total 5-player dungeons entered","last_updated_timestamp":1797165057000,"quantity":105.0}]},'
+            '{"id":134,"name":"Travel","statistics":['
+            '{"id":1339,"name":"Mage portal taken most","last_updated_timestamp":1797167073000,"description":"Portal to Orgrimmar","quantity":113.0}'
+            ']},'
+            '{"id":122,"name":"Deaths",'
+            '"sub_categories":[{"id":126,"name":"World","statistics":['
+            '{"id":114,"name":"Deaths from falling","last_updated_timestamp":1795110271000,"quantity":1.0}'
+            ']}],'
+            '"statistics":[{"id":60,"name":"Total deaths","last_updated_timestamp":1797163421000,"quantity":191.0}]}'
+            ']}';
+
+        checkValue(() => ForeverCharacterStatisticsResponse.fromRawJson(raw));
+
+        final ForeverCharacterStatisticsResponse res =
+            ForeverCharacterStatisticsResponse.fromRawJson(raw);
+
+        expect(res.characterSlug, 'trundle-blast');
+        expect(res.characterId, 14072460);
+        expect(res.totalQuantity, isNull);
+        expect(res.categories.length, 3);
+        // Flattened statistics across all categories and nested sub_categories
+        expect(res.statistics.length, 6);
+        expect(res.statistics.map((ForeverStatistic s) => s.id).toList(), <int>[
+          932,
+          1095,
+          1098,
+          1339,
+          60,
+          114,
+        ]);
+
+        // findCategoryById (top-level and nested)
+        final ForeverStatisticCategory? dungeons = res.findCategoryById(14807);
+        expect(dungeons, isNotNull);
+        expect(dungeons!.name, 'Dungeons & Raids');
+        expect(dungeons.statistics.length, 1);
+        expect(dungeons.subCategories.length, 1);
+        expect(dungeons.allStatistics.length, 3);
+        expect(dungeons.findCategoryById(14807), same(dungeons));
+
+        final ForeverStatisticCategory? bossKills = res.findCategoryById(14821);
+        expect(bossKills, isNotNull);
+        expect(bossKills!.name, 'Boss Kills');
+        expect(bossKills.statistics.length, 2);
+        expect(dungeons.findCategoryById(14821), equals(bossKills));
+        expect(dungeons.findCategoryById(999999), isNull);
+
+        final ForeverStatisticCategory? deaths = res.findCategoryById(122);
+        expect(deaths, isNotNull);
+        expect(deaths!.name, 'Deaths');
+        expect(deaths.allStatistics.length, 2);
+
+        final ForeverStatisticCategory? worldDeaths = res.findCategoryById(126);
+        expect(worldDeaths, isNotNull);
+        expect(worldDeaths!.name, 'World');
+        expect(res.findCategoryById(999999), isNull);
+
+        // findStatisticById and fields (description, float quantity, timestamps)
+        final ForeverStatistic? totalDeaths = res.findStatisticById(60);
+        expect(totalDeaths, isNotNull);
+        expect(totalDeaths!.name, 'Total deaths');
+        expect(totalDeaths.quantity, '191.0');
+        expect(totalDeaths.quantityValue, 191.0);
+        expect(totalDeaths.quantityInt, 191);
+        expect(totalDeaths.description, isNull);
+        expect(totalDeaths.lastUpdatedTimestamp, 1797163421000);
+
+        final ForeverStatistic? magePortal = res.findStatisticById(1339);
+        expect(magePortal, isNotNull);
+        expect(magePortal!.description, 'Portal to Orgrimmar');
+        expect(magePortal.quantityValue, 113.0);
+        expect(magePortal.quantityInt, 113);
+
+        final ForeverStatistic? onyxia = res.findStatisticById(1098);
+        expect(onyxia, isNotNull);
+        expect(onyxia!.quantityInt, 1);
+        expect(res.findStatisticById(999999), isNull);
+
+        // Value semantics for ForeverStatisticCategory
+        checkValue(
+          () => ForeverStatisticCategory.fromJson(const <String, dynamic>{
+            'id': 14807,
+            'name': 'Dungeons & Raids',
+            'statistics': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'id': 932,
+                'name': 'Dungeons',
+                'quantity': 105.0,
+              },
+            ],
+            'sub_categories': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'id': 14821,
+                'name': 'Boss Kills',
+                'statistics': <Map<String, dynamic>>[
+                  <String, dynamic>{'id': 1098, 'quantity': 1.0},
+                ],
+              },
+            ],
+          }),
+        );
+      },
+    );
+
+    test('ForeverStatistic quantityValue and quantityInt parsing variants', () {
+      final ForeverStatistic fromDouble =
+          ForeverStatistic.fromJson(const <String, dynamic>{
+            'id': 1,
+            'name': 'Deaths',
+            'quantity': 191.0,
+            'description': 'Humanoid',
+            'last_updated_timestamp': 1700000000000,
+          });
+      expect(fromDouble.quantity, '191.0');
+      expect(fromDouble.quantityValue, 191.0);
+      expect(fromDouble.quantityInt, 191);
+      expect(fromDouble.description, 'Humanoid');
+
+      final ForeverStatistic fromInt = ForeverStatistic.fromJson(
+        const <String, dynamic>{'id': 2, 'quantity': 14},
+      );
+      expect(fromInt.quantity, '14');
+      expect(fromInt.quantityValue, 14.0);
+      expect(fromInt.quantityInt, 14);
+
+      final ForeverStatistic fromNumericString = ForeverStatistic.fromJson(
+        const <String, dynamic>{'id': 3, 'quantity': '42.6'},
+      );
+      expect(fromNumericString.quantity, '42.6');
+      expect(fromNumericString.quantityValue, 42.6);
+      expect(fromNumericString.quantityInt, 43);
+
+      final ForeverStatistic fromNonNumericString = ForeverStatistic.fromJson(
+        const <String, dynamic>{'id': 4, 'quantity': 'N/A'},
+      );
+      expect(fromNonNumericString.quantity, 'N/A');
+      expect(fromNonNumericString.quantityValue, isNull);
+      expect(fromNonNumericString.quantityInt, isNull);
+
+      final ForeverStatistic fromNull = ForeverStatistic.fromJson(
+        const <String, dynamic>{'id': 5},
+      );
+      expect(fromNull.quantity, isNull);
+      expect(fromNull.quantityValue, isNull);
+      expect(fromNull.quantityInt, isNull);
+      expect(fromNull.description, isNull);
+
+      expect(fromDouble, isNot(equals(fromInt)));
+    });
+
+    test(
+      'ForeverCharacterStatisticsResponse legacy flat fallback and empty payload',
+      () {
+        const String legacyRaw =
+            '{"total_quantity":2,"statistics":['
+            '{"id":10,"name":"Legacy Stat","quantity":7,"last_updated_timestamp":1700000000}'
+            ']}';
+        final ForeverCharacterStatisticsResponse legacy =
+            ForeverCharacterStatisticsResponse.fromRawJson(legacyRaw);
+        expect(legacy.totalQuantity, 2);
+        expect(legacy.categories, isEmpty);
+        expect(legacy.characterSlug, isNull);
+        expect(legacy.characterId, isNull);
+        expect(legacy.statistics.length, 1);
+        expect(legacy.statistics.first.id, 10);
+        expect(legacy.statistics.first.quantityValue, 7.0);
+        expect(legacy.statistics.first.quantityInt, 7);
+        expect(legacy.findStatisticById(10)?.name, 'Legacy Stat');
+        expect(legacy.findCategoryById(10), isNull);
+
+        final ForeverCharacterStatisticsResponse empty =
+            ForeverCharacterStatisticsResponse.fromRawJson('{}');
+        expect(empty.totalQuantity, isNull);
+        expect(empty.characterSlug, isNull);
+        expect(empty.characterId, isNull);
+        expect(empty.categories, isEmpty);
+        expect(empty.statistics, isEmpty);
+        expect(empty.findCategoryById(1), isNull);
+        expect(empty.findStatisticById(1), isNull);
+        expect(empty, isNot(equals(legacy)));
+
+        // Direct const constructor with defaults
+        const ForeverCharacterStatisticsResponse defaultConstructed =
+            ForeverCharacterStatisticsResponse();
+        expect(defaultConstructed, equals(empty));
+        expect(defaultConstructed.hashCode, equals(empty.hashCode));
+        expect(defaultConstructed.toString(), isNotEmpty);
+      },
+    );
 
     test('Encounters', () {
       const String raw =

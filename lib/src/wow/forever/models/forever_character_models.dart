@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 
 // ---------------------------------------------------------------------------
@@ -714,41 +715,201 @@ class ForeverAchievementEntry {
 /// Response for `getForeverCharacterStatistics`.
 @immutable
 class ForeverCharacterStatisticsResponse {
+  /// Optional top-level total quantity (legacy payloads).
   final int? totalQuantity;
+
+  /// Flattened list of all statistics across legacy top-level `statistics` and
+  /// nested [categories] (recursively including `sub_categories`).
   final List<ForeverStatistic> statistics;
+
+  /// Top-level statistic categories returned by Battle.net.
+  final List<ForeverStatisticCategory> categories;
+
+  /// The character's unique slug (`name-surname`), if present in the payload.
+  final String? characterSlug;
+
+  /// The character's numeric ID, if present in the payload.
+  final int? characterId;
 
   const ForeverCharacterStatisticsResponse({
     this.totalQuantity,
-    required this.statistics,
+    this.statistics = const <ForeverStatistic>[],
+    this.categories = const <ForeverStatisticCategory>[],
+    this.characterSlug,
+    this.characterId,
   });
 
   factory ForeverCharacterStatisticsResponse.fromRawJson(String str) =>
       ForeverCharacterStatisticsResponse.fromJson(json.decode(str));
 
-  factory ForeverCharacterStatisticsResponse.fromJson(Map<String, dynamic> j) =>
-      ForeverCharacterStatisticsResponse(
-        totalQuantity: (j['total_quantity'] as num?)?.toInt(),
-        statistics: (j['statistics'] as List<dynamic>? ?? <dynamic>[])
-            .map(
-              (dynamic e) =>
-                  ForeverStatistic.fromJson(e as Map<String, dynamic>),
-            )
-            .toList(),
+  factory ForeverCharacterStatisticsResponse.fromJson(Map<String, dynamic> j) {
+    final Map<String, dynamic>? character =
+        j['character'] is Map<String, dynamic>
+        ? j['character'] as Map<String, dynamic>
+        : null;
+    final List<ForeverStatisticCategory> categories =
+        (j['categories'] as List<dynamic>? ?? const <dynamic>[])
+            .whereType<Map<String, dynamic>>()
+            .map(ForeverStatisticCategory.fromJson)
+            .toList();
+    final List<ForeverStatistic> topLevelStatistics =
+        (j['statistics'] as List<dynamic>? ?? const <dynamic>[])
+            .whereType<Map<String, dynamic>>()
+            .map(ForeverStatistic.fromJson)
+            .toList();
+    final List<ForeverStatistic> flattenedStatistics = <ForeverStatistic>[
+      ...topLevelStatistics,
+      for (final ForeverStatisticCategory category in categories)
+        ...category.allStatistics,
+    ];
+    return ForeverCharacterStatisticsResponse(
+      totalQuantity: (j['total_quantity'] as num?)?.toInt(),
+      statistics: flattenedStatistics,
+      categories: categories,
+      characterSlug: character?['slug'] as String?,
+      characterId: (character?['id'] as num?)?.toInt(),
+    );
+  }
+
+  /// Finds a statistic category matching [categoryId] by searching [categories]
+  /// and all nested subcategories recursively.
+  ForeverStatisticCategory? findCategoryById(int categoryId) {
+    for (final ForeverStatisticCategory category in categories) {
+      final ForeverStatisticCategory? match = category.findCategoryById(
+        categoryId,
       );
+      if (match != null) {
+        return match;
+      }
+    }
+    return null;
+  }
+
+  /// Finds the first statistic matching [statisticId] across [statistics].
+  ForeverStatistic? findStatisticById(int statisticId) {
+    for (final ForeverStatistic stat in statistics) {
+      if (stat.id == statisticId) {
+        return stat;
+      }
+    }
+    return null;
+  }
 
   @override
   String toString() =>
-      'ForeverCharacterStatisticsResponse{count: ${statistics.length}}';
+      'ForeverCharacterStatisticsResponse{characterSlug: $characterSlug, '
+      'categories: ${categories.length}, count: ${statistics.length}}';
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ForeverCharacterStatisticsResponse &&
           runtimeType == other.runtimeType &&
-          totalQuantity == other.totalQuantity;
+          totalQuantity == other.totalQuantity &&
+          characterSlug == other.characterSlug &&
+          characterId == other.characterId &&
+          const ListEquality<ForeverStatistic>().equals(
+            statistics,
+            other.statistics,
+          ) &&
+          const ListEquality<ForeverStatisticCategory>().equals(
+            categories,
+            other.categories,
+          );
 
   @override
-  int get hashCode => totalQuantity.hashCode;
+  int get hashCode => Object.hash(
+    totalQuantity,
+    characterSlug,
+    characterId,
+    const ListEquality<ForeverStatistic>().hash(statistics),
+    const ListEquality<ForeverStatisticCategory>().hash(categories),
+  );
+}
+
+/// A category of character achievement statistics (may contain recursive
+/// [subCategories] and direct [statistics]).
+@immutable
+class ForeverStatisticCategory {
+  final int id;
+  final String? name;
+  final List<ForeverStatistic> statistics;
+  final List<ForeverStatisticCategory> subCategories;
+
+  const ForeverStatisticCategory({
+    required this.id,
+    this.name,
+    this.statistics = const <ForeverStatistic>[],
+    this.subCategories = const <ForeverStatisticCategory>[],
+  });
+
+  factory ForeverStatisticCategory.fromJson(Map<String, dynamic> j) =>
+      ForeverStatisticCategory(
+        id: (j['id'] as num?)?.toInt() ?? 0,
+        name: j['name'] as String?,
+        statistics: (j['statistics'] as List<dynamic>? ?? const <dynamic>[])
+            .whereType<Map<String, dynamic>>()
+            .map(ForeverStatistic.fromJson)
+            .toList(),
+        subCategories:
+            (j['sub_categories'] as List<dynamic>? ?? const <dynamic>[])
+                .whereType<Map<String, dynamic>>()
+                .map(ForeverStatisticCategory.fromJson)
+                .toList(),
+      );
+
+  /// Recursively flattens this category's [statistics] and all entries from
+  /// nested [subCategories].
+  List<ForeverStatistic> get allStatistics => <ForeverStatistic>[
+    ...statistics,
+    for (final ForeverStatisticCategory sub in subCategories)
+      ...sub.allStatistics,
+  ];
+
+  /// Finds a category matching [categoryId] by searching this category and all
+  /// nested [subCategories] recursively.
+  ForeverStatisticCategory? findCategoryById(int categoryId) {
+    if (id == categoryId) {
+      return this;
+    }
+    for (final ForeverStatisticCategory sub in subCategories) {
+      final ForeverStatisticCategory? match = sub.findCategoryById(categoryId);
+      if (match != null) {
+        return match;
+      }
+    }
+    return null;
+  }
+
+  @override
+  String toString() =>
+      'ForeverStatisticCategory{id: $id, name: $name, '
+      'statistics: ${statistics.length}, '
+      'subCategories: ${subCategories.length}}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ForeverStatisticCategory &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          const ListEquality<ForeverStatistic>().equals(
+            statistics,
+            other.statistics,
+          ) &&
+          const ListEquality<ForeverStatisticCategory>().equals(
+            subCategories,
+            other.subCategories,
+          );
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    const ListEquality<ForeverStatistic>().hash(statistics),
+    const ListEquality<ForeverStatisticCategory>().hash(subCategories),
+  );
 }
 
 /// A single statistic entry.
@@ -757,34 +918,71 @@ class ForeverStatistic {
   final int id;
   final String? name;
   final String? quantity;
+
+  /// Numeric value of [quantity], parsed from JSON `num` or numeric `String`.
+  final double? quantityValue;
+
+  /// Optional descriptive text (for example `"Portal to Orgrimmar"` or
+  /// `"Triage Bandage"`).
+  final String? description;
+
+  /// Last updated timestamp in milliseconds since Unix epoch.
   final int? lastUpdatedTimestamp;
 
   const ForeverStatistic({
     required this.id,
     this.name,
     this.quantity,
+    this.quantityValue,
+    this.description,
     this.lastUpdatedTimestamp,
   });
 
-  factory ForeverStatistic.fromJson(Map<String, dynamic> j) => ForeverStatistic(
-    id: (j['id'] as num?)?.toInt() ?? 0,
-    name: j['name'] as String?,
-    quantity: j['quantity']?.toString(),
-    lastUpdatedTimestamp: (j['last_updated_timestamp'] as num?)?.toInt(),
-  );
+  factory ForeverStatistic.fromJson(Map<String, dynamic> j) {
+    final Object? rawQuantity = j['quantity'];
+    final double? quantityValue = rawQuantity is num
+        ? rawQuantity.toDouble()
+        : rawQuantity is String
+        ? double.tryParse(rawQuantity)
+        : null;
+    return ForeverStatistic(
+      id: (j['id'] as num?)?.toInt() ?? 0,
+      name: j['name'] as String?,
+      quantity: rawQuantity?.toString(),
+      quantityValue: quantityValue,
+      description: j['description'] as String?,
+      lastUpdatedTimestamp: (j['last_updated_timestamp'] as num?)?.toInt(),
+    );
+  }
+
+  /// Rounded integer representation of [quantityValue] (e.g. `191.0` -> `191`).
+  int? get quantityInt => quantityValue?.round();
 
   @override
-  String toString() => 'ForeverStatistic{id: $id, name: $name}';
+  String toString() =>
+      'ForeverStatistic{id: $id, name: $name, quantity: $quantity}';
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ForeverStatistic &&
           runtimeType == other.runtimeType &&
-          id == other.id;
+          id == other.id &&
+          name == other.name &&
+          quantity == other.quantity &&
+          quantityValue == other.quantityValue &&
+          description == other.description &&
+          lastUpdatedTimestamp == other.lastUpdatedTimestamp;
 
   @override
-  int get hashCode => id.hashCode;
+  int get hashCode => Object.hash(
+    id,
+    name,
+    quantity,
+    quantityValue,
+    description,
+    lastUpdatedTimestamp,
+  );
 }
 
 // ---------------------------------------------------------------------------
